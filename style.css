@@ -880,3 +880,62 @@ input:focus-visible {
     }
 
 }
+
+
+/* ========================================
+   COUNTDOWN OVERLAY
+   ======================================== */
+
+.countdown-overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(13, 12, 10, 0.94);
+
+    backdrop-filter: blur(8px);
+}
+
+.countdown-content {
+    text-align: center;
+
+    animation: countdownAppear 0.4s ease;
+}
+
+.countdown-subtitle {
+    margin-bottom: 20px;
+
+    color: var(--gold);
+    font-size: 0.8rem;
+    letter-spacing: 5px;
+}
+
+#countdown-number {
+    display: block;
+
+    color: var(--gold-light);
+
+    font-family: var(--font-heading);
+    font-size: clamp(6rem, 20vw, 11rem);
+
+    text-shadow:
+        0 0 20px rgba(230, 204, 145, 0.4),
+        0 0 50px rgba(184, 149, 80, 0.2);
+}
+
+@keyframes countdownAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}

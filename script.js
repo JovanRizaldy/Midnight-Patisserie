@@ -25,24 +25,26 @@ const DIFFICULTIES = {
         name: "Easy",
         rows: 6,
         columns: 8,
-        pairs: 24
+        pairs: 24,
+        timeLimit: 300
     },
 
     normal: {
         name: "Normal",
         rows: 8,
         columns: 8,
-        pairs: 32
+        pairs: 32,
+        timeLimit: 420
     },
 
     hard: {
         name: "Hard",
         rows: 10,
         columns: 10,
-        pairs: 50
+        pairs: 50,
+        timeLimit: 600
     }
 };
-
 
 /* 3. LOCAL STORAGE KEYS */
 
@@ -576,7 +578,6 @@ function generateGameBoard() {
     );
 }
 
-
 /* 19. START GAME SCREEN */
 
 function startGameScreen() {
@@ -587,7 +588,140 @@ function startGameScreen() {
 
     gameState.currentPage = "game";
 
+    gameState.isPlaying = false;
+    gameState.isPaused = false;
+
+    const settings = DIFFICULTIES[gameState.selectedDifficulty];
+
+    gameState.remainingTime = settings.timeLimit;
+
     generateGameBoard();
+
+    updateTimerDisplay();
+
+    startCountdown();
+
+}
+
+/* ========================================
+   COUNTDOWN AND GAME TIMER
+   ======================================== */
+
+
+/* 20. TIMER VARIABLES */
+
+let gameTimerInterval = null;
+
+
+/* 21. FORMAT TIMER */
+
+function formatTime(seconds) {
+
+    const minutes = Math.floor(seconds / 60);
+
+    const remainingSeconds = seconds % 60;
+
+    return `${String(minutes).padStart(2, "0")}:${String(remainingSeconds).padStart(2, "0")}`;
+
+}
+
+
+/* 22. UPDATE TIMER DISPLAY */
+
+function updateTimerDisplay() {
+
+    const timerDisplay = document.getElementById("game-timer");
+
+    const progressBar = document.getElementById("game-timer-progress");
+
+    timerDisplay.textContent = formatTime(gameState.remainingTime);
+
+    const settings = DIFFICULTIES[gameState.selectedDifficulty];
+
+    const percentage = (
+        gameState.remainingTime / settings.timeLimit
+    ) * 100;
+
+    progressBar.style.width = `${percentage}%`;
+
+}
+
+
+/* 23. START GAME TIMER */
+
+function startGameTimer() {
+
+    clearInterval(gameTimerInterval);
+
+    gameState.elapsedTime = 0;
+
+    gameState.isPlaying = true;
+
+    gameTimerInterval = setInterval(() => {
+
+        if (!gameState.isPlaying || gameState.isPaused) {
+            return;
+        }
+
+        gameState.elapsedTime++;
+
+        gameState.remainingTime--;
+
+        updateTimerDisplay();
+
+        if (gameState.remainingTime <= 0) {
+
+            gameState.remainingTime = 0;
+
+            updateTimerDisplay();
+
+            clearInterval(gameTimerInterval);
+
+            gameState.isPlaying = false;
+
+            console.log("Time is up!");
+
+            // Game Over screen will be connected later.
+
+        }
+
+    }, 1000);
+
+}
+
+
+/* 24. COUNTDOWN SEQUENCE */
+
+function waitForCountdown(seconds) {
+
+    return new Promise((resolve) => {
+        setTimeout(resolve, seconds * 1000);
+    });
+
+}
+
+
+async function startCountdown() {
+
+    const overlay = document.getElementById("countdown-overlay");
+
+    const countdownNumber = document.getElementById("countdown-number");
+
+    overlay.classList.remove("hidden");
+
+    const countdownSequence = ["3", "2", "1", "GO!"];
+
+    for (const number of countdownSequence) {
+
+        countdownNumber.textContent = number;
+
+        await waitForCountdown(1000);
+
+    }
+
+    overlay.classList.add("hidden");
+
+    startGameTimer();
 
 }
 
