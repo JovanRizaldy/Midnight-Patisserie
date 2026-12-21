@@ -899,6 +899,43 @@ function showBoardNotification(message) {
 
 }
 
+/* ========================================
+   COMBO SYSTEM
+   ======================================== */
+
+function resetCombo() {
+
+    clearTimeout(comboResetTimeout);
+
+    gameState.combo = 0;
+
+    document.getElementById("game-combo").textContent = "×0";
+
+    console.log("Combo reset!");
+
+}
+
+function increaseCombo() {
+
+    clearTimeout(comboResetTimeout);
+
+    gameState.combo++;
+
+    if (gameState.combo > gameState.highestCombo) {
+        gameState.highestCombo = gameState.combo;
+    }
+
+    document.getElementById("game-combo").textContent =
+        `×${gameState.combo}`;
+
+    console.log("Current combo:", gameState.combo);
+    console.log("Highest combo:", gameState.highestCombo);
+
+    comboResetTimeout = setTimeout(() => {
+        resetCombo();
+    }, GAME_CONFIG.comboDuration);
+
+}
 
 /* 21. REMOVE MATCHED TILES */
 
@@ -926,6 +963,9 @@ function removeMatchedTiles(firstTile, secondTile) {
 
     // Update remaining pairs.
     gameState.remainingPairs--;
+
+    // Increase combo after a successful match.
+    increaseCombo();
 
     // Award base match points.
     gameState.score += GAME_CONFIG.baseMatchScore;
@@ -997,14 +1037,14 @@ function handleTileClick(tile) {
             removeMatchedTiles(firstTile, tile);
 
         } else {
-
             console.log("Match blocked! No valid connecting path.");
-
+            resetCombo();
         }
 
     } else {
 
         console.log("Different tiles selected.");
+        resetCombo();
 
     }
 
@@ -1044,6 +1084,7 @@ function startGameScreen() {
 
 let gameTimerInterval = null;
 
+let comboResetTimeout = null;
 
 /* 21. FORMAT TIMER */
 
