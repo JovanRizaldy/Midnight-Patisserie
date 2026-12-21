@@ -1,0 +1,183 @@
+
+/* ========================================
+   MIDNIGHT PATISSERIE
+   ELEGANT GOLD EDITION
+   ======================================== */
+
+/* 1. GLOBAL SETTINGS */
+
+:root {
+    color-scheme: dark;
+
+    --bg-black: #0D0C0A;
+    --bg-charcoal: #191713;
+    --bg-panel: #211E18;
+
+    --gold: #B89550;
+    --gold-light: #E6CC91;
+    --gold-dark: #80663B;
+
+    --ivory: #F3EBDD;
+    --text-muted: #A69B87;
+
+    --border-gold: rgba(184, 149, 80, 0.45);
+    --gold-glow: rgba(230, 204, 145, 0.2);
+
+    --font-heading: Georgia, "Times New Roman", serif;
+    --font-body: "Segoe UI", Arial, sans-serif;
+}
+
+/* 2. RESET */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    background: var(--bg-black);
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    background-color: var(--bg-black);
+    color: var(--ivory);
+
+    font-family: var(--font-body);
+    line-height: 1.5;
+
+    -webkit-font-smoothing: antialiased;
+}
+
+/* 3. MAIN BACKGROUND */
+
+body::before {
+    content: "";
+
+    position: fixed;
+    inset: 0;
+
+    z-index: -2;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 20%,
+            rgba(184, 149, 80, 0.08),
+            transparent 65%
+        ),
+        linear-gradient(
+            135deg,
+            #0D0C0A,
+            #191713 50%,
+            #0D0C0A
+        );
+}
+
+/* 4. SUBTLE MARBLE TEXTURE */
+
+body::after {
+    content: "";
+
+    position: fixed;
+    inset: 0;
+
+    z-index: -1;
+    pointer-events: none;
+
+    opacity: 0.12;
+
+    background-image:
+        linear-gradient(
+            115deg,
+            transparent 48%,
+            rgba(230, 204, 145, 0.12) 49%,
+            transparent 50%
+        ),
+        linear-gradient(
+            25deg,
+            transparent 65%,
+            rgba(184, 149, 80, 0.10) 66%,
+            transparent 67%
+        );
+
+    background-size: 420px 360px, 520px 460px;
+}
+
+/* 5. TYPOGRAPHY */
+
+h1,
+h2,
+h3 {
+    font-family: var(--font-heading);
+    font-weight: normal;
+    color: var(--gold-light);
+}
+
+button,
+input {
+    font: inherit;
+}
+
+/* 6. GOLD PARTICLE BACKGROUND */
+
+.gold-particles {
+    position: fixed;
+    inset: 0;
+
+    overflow: hidden;
+    pointer-events: none;
+
+    z-index: 0;
+}
+
+.gold-particle {
+    position: absolute;
+
+    width: 3px;
+    height: 3px;
+
+    border-radius: 50%;
+
+    background: var(--gold-light);
+
+    box-shadow:
+        0 0 6px var(--gold),
+        0 0 12px var(--gold-glow);
+
+    opacity: 0.5;
+
+    animation: floatGold 8s ease-in-out infinite;
+}
+
+@keyframes floatGold {
+    0%, 100% {
+        transform: translateY(0);
+        opacity: 0.2;
+    }
+
+    50% {
+        transform: translateY(-25px);
+        opacity: 0.7;
+    }
+}
+
+/* 7. GENERAL UTILITIES */
+
+.hidden {
+    display: none !important;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 4px;
+}
