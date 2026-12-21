@@ -761,6 +761,49 @@ function canConnectTiles(firstTile, secondTile) {
 }
 
 
+/* 21. REMOVE MATCHED TILES */
+
+function removeMatchedTiles(firstTile, secondTile) {
+
+    // Remove selection styling.
+    firstTile.classList.remove("selected");
+    secondTile.classList.remove("selected");
+
+    // Mark both positions as empty.
+    firstTile.classList.add("empty");
+    secondTile.classList.add("empty");
+
+    // Remove their stored image identifiers.
+    firstTile.dataset.image = "";
+    secondTile.dataset.image = "";
+
+    // Remove the emoji contents.
+    firstTile.innerHTML = "";
+    secondTile.innerHTML = "";
+
+    // Prevent interaction with empty positions.
+    firstTile.disabled = true;
+    secondTile.disabled = true;
+
+    // Update remaining pairs.
+    gameState.remainingPairs--;
+
+    // Award base match points.
+    gameState.score += GAME_CONFIG.baseMatchScore;
+
+    // Update displayed score.
+    document.getElementById("game-score").textContent =
+        gameState.score;
+
+    // Clear current selection.
+    gameState.selectedTile = null;
+
+    console.log("Pair removed!");
+    console.log("Remaining pairs:", gameState.remainingPairs);
+    console.log("Current score:", gameState.score);
+
+}
+
 
 /* 19. TILE SELECTION */
 
@@ -803,6 +846,8 @@ function handleTileClick(tile) {
         if (canConnectTiles(firstTile, tile)) {
 
             console.log("Valid match! Tiles can be connected.");
+
+            removeMatchedTiles(firstTile, tile);
 
         } else {
 
