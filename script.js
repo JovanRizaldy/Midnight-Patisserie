@@ -1042,6 +1042,34 @@ function showComboNotification() {
 
 }
 
+function showScoreNotification(base, speed, combo) {
+
+    const notification = document.getElementById(
+        "score-notification"
+    );
+
+    notification.innerHTML = "";
+
+    const messages = [
+        `+${base} BASE`,
+        speed > 0 ? `+${speed} SPEED BONUS` : null,
+        combo > 0 ? `+${combo} COMBO BONUS` : null
+    ];
+
+    messages.forEach((message) => {
+
+        if (!message) return;
+
+        const line = document.createElement("span");
+
+        line.textContent = message;
+
+        notification.appendChild(line);
+
+    });
+
+}
+
 /* 21. REMOVE MATCHED TILES */
 
 function removeMatchedTiles(firstTile, secondTile) {
@@ -1084,6 +1112,13 @@ function removeMatchedTiles(firstTile, secondTile) {
 
     document.getElementById("game-score").textContent =
         gameState.score;
+
+    // Display individual score components.
+    showScoreNotification(
+        GAME_CONFIG.baseMatchScore,
+        speedBonus,
+        comboBonus
+    );        
 
     console.log("Base score:", GAME_CONFIG.baseMatchScore);
     console.log("Speed bonus:", speedBonus);

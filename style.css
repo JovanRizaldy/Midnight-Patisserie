@@ -1081,3 +1081,49 @@ input:focus-visible {
         transform: translate(-50%, -50%) scale(1);
     }
 }
+
+/* ========================================
+   SCORE BREAKDOWN NOTIFICATIONS
+   ======================================== */
+
+.score-notification {
+    position: fixed;
+    top: 43%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--gold-light);
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: bold;
+    text-align: center;
+
+    text-shadow: 0 0 10px var(--gold-glow);
+
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.score-notification span {
+    animation: scoreFloat 1.2s ease forwards;
+}
+
+@keyframes scoreFloat {
+    0% {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    20% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-25px);
+    }
+}
