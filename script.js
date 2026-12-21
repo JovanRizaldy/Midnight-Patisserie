@@ -614,6 +614,7 @@ function generateGameBoard() {
 // Check whether two tiles can be connected
 // using a maximum of two turns.
 
+
 function canConnectTiles(firstTile, secondTile) {
 
     const board = document.getElementById("game-board");
@@ -627,14 +628,16 @@ function canConnectTiles(firstTile, secondTile) {
         return false;
     }
 
+    if (firstIndex === secondIndex) {
+        return false;
+    }
+
     const settings = DIFFICULTIES[gameState.selectedDifficulty];
 
     const rows = settings.rows;
     const columns = settings.columns;
 
-    // Create a padded board so routes can go
-    // around the outside of the actual board.
-
+    // Create a padded grid for outside-board paths.
     const paddedRows = rows + 2;
     const paddedColumns = columns + 2;
 
@@ -643,6 +646,7 @@ function canConnectTiles(firstTile, secondTile) {
         () => Array(paddedColumns).fill(0)
     );
 
+    // Mark occupied tiles as obstacles.
     tiles.forEach((tile, index) => {
 
         const row = Math.floor(index / columns) + 1;
@@ -660,10 +664,11 @@ function canConnectTiles(firstTile, secondTile) {
     const endRow = Math.floor(secondIndex / columns) + 1;
     const endColumn = (secondIndex % columns) + 1;
 
-    // Allow the destination tile to be reached.
+    // Temporarily clear both selected positions.
+    grid[startRow][startColumn] = 0;
     grid[endRow][endColumn] = 0;
 
-    // Directions: up, right, down, left.
+    // Up, right, down, left.
     const directions = [
         [-1, 0],
         [0, 1],
@@ -678,7 +683,14 @@ function canConnectTiles(firstTile, secondTile) {
         turns: 0
     }];
 
-    const visited = new Set();
+    // Track the minimum number of turns for each state.
+    const bestTurns = Array.from(
+        { length: paddedRows },
+        () => Array.from(
+            { length: paddedColumns },
+            () => [Infinity, Infinity, Infinity, Infinity]
+        )
+    );
 
     while (queue.length > 0) {
 
@@ -696,39 +708,43 @@ function canConnectTiles(firstTile, secondTile) {
             const nextRow = current.row + direction[0];
             const nextColumn = current.column + direction[1];
 
-            const outsideGrid =
+            if (
                 nextRow < 0 ||
                 nextRow >= paddedRows ||
                 nextColumn < 0 ||
-                nextColumn >= paddedColumns;
-
-            if (outsideGrid) {
+                nextColumn >= paddedColumns
+            ) {
                 return;
             }
 
+            // Cannot pass through occupied tiles.
             if (grid[nextRow][nextColumn] === 1) {
                 return;
             }
 
-            const isTurning =
+            const turning =
                 current.direction !== -1 &&
                 current.direction !== directionIndex;
 
             const nextTurns =
-                current.turns + (isTurning ? 1 : 0);
+                current.turns + (turning ? 1 : 0);
 
+            // Maximum of two turns.
             if (nextTurns > 2) {
                 return;
             }
 
-            const stateKey =
-                `${nextRow},${nextColumn},${directionIndex}`;
-
-            if (visited.has(stateKey)) {
+            // Ignore this route if a better route
+            // already reached this state.
+            if (
+                bestTurns[nextRow][nextColumn][directionIndex]
+                <= nextTurns
+            ) {
                 return;
             }
 
-            visited.add(stateKey);
+            bestTurns[nextRow][nextColumn][directionIndex] =
+                nextTurns;
 
             queue.push({
                 row: nextRow,
@@ -743,6 +759,7 @@ function canConnectTiles(firstTile, secondTile) {
 
     return false;
 }
+
 
 
 /* 19. TILE SELECTION */
