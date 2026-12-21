@@ -955,3 +955,32 @@ input:focus-visible {
     user-select: none;
     pointer-events: none;
 }
+
+/* ========================================
+   BOARD RESHUFFLE NOTIFICATION
+   ======================================== */
+
+.board-notification {
+    position: fixed;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+
+    padding: 12px 24px;
+
+    background: var(--bg-panel);
+    color: var(--gold-light);
+
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    text-align: center;
+
+    box-shadow: 0 0 20px var(--gold-glow);
+
+    pointer-events: none;
+    white-space: nowrap;
+}

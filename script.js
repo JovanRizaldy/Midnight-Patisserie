@@ -761,6 +761,145 @@ function canConnectTiles(firstTile, secondTile) {
 }
 
 
+/* 22. AUTOMATIC DEADLOCK DETECTION */
+
+function hasAnyValidMove() {
+
+    const board = document.getElementById("game-board");
+
+    const tiles = Array.from(board.children).filter(
+        tile => !tile.classList.contains("empty")
+    );
+
+    for (let i = 0; i < tiles.length; i++) {
+
+        for (let j = i + 1; j < tiles.length; j++) {
+
+            if (
+                tiles[i].dataset.image ===
+                tiles[j].dataset.image
+            ) {
+
+                if (canConnectTiles(tiles[i], tiles[j])) {
+                    return true;
+                }
+
+            }
+
+        }
+
+    }
+
+    return false;
+}
+
+
+/* 23. AUTOMATIC BOARD SHUFFLE */
+
+function shuffleRemainingTiles() {
+
+    const board = document.getElementById("game-board");
+
+    const occupiedTiles = Array.from(board.children).filter(
+        tile => !tile.classList.contains("empty")
+    );
+
+    if (occupiedTiles.length < 2) {
+        return;
+    }
+
+    const imageNumbers = occupiedTiles.map(
+        tile => Number(tile.dataset.image)
+    );
+
+    let attempts = 0;
+    const maxAttempts = 1000;
+
+    do {
+
+        const shuffledImages = [...imageNumbers];
+
+        // Shuffle remaining image numbers.
+        for (let i = shuffledImages.length - 1; i > 0; i--) {
+
+            const randomIndex = Math.floor(
+                Math.random() * (i + 1)
+            );
+
+            [shuffledImages[i], shuffledImages[randomIndex]] =
+                [shuffledImages[randomIndex], shuffledImages[i]];
+
+        }
+
+        // Update existing occupied positions.
+        occupiedTiles.forEach((tile, index) => {
+
+            const imageNumber = shuffledImages[index];
+
+            tile.dataset.image = imageNumber;
+
+            const emoji = tile.querySelector(".test-tile-emoji");
+
+            if (emoji) {
+                emoji.textContent =
+                    TEST_TILE_EMOJIS[imageNumber - 1];
+            }
+
+        });
+
+        attempts++;
+
+    } while (
+        !hasAnyValidMove() &&
+        attempts < maxAttempts
+    );
+
+    gameState.selectedTile = null;
+
+    console.log("Board rearranged!");
+    console.log("Remaining pairs:", gameState.remainingPairs);
+
+    showBoardNotification("Board rearranged!");
+
+}
+
+
+/* 24. BOARD NOTIFICATION */
+
+function showBoardNotification(message) {
+
+    const board = document.getElementById("game-board");
+
+    let notification = document.getElementById(
+        "board-notification"
+    );
+
+    if (!notification) {
+
+        notification = document.createElement("div");
+
+        notification.id = "board-notification";
+        notification.className = "board-notification";
+
+        board.parentElement.appendChild(notification);
+
+    }
+
+    notification.textContent = message;
+
+    notification.classList.remove("hidden");
+
+    clearTimeout(notification.hideTimeout);
+
+    notification.hideTimeout = setTimeout(() => {
+
+        notification.classList.add("hidden");
+
+    }, 2000);
+
+}
+
+
 /* 21. REMOVE MATCHED TILES */
 
 function removeMatchedTiles(firstTile, secondTile) {
@@ -801,6 +940,14 @@ function removeMatchedTiles(firstTile, secondTile) {
     console.log("Pair removed!");
     console.log("Remaining pairs:", gameState.remainingPairs);
     console.log("Current score:", gameState.score);
+
+    // Check for deadlock and rearrange the board if necessary.
+    if (
+        gameState.remainingPairs > 0 &&
+        !hasAnyValidMove()
+    ) {
+        shuffleRemainingTiles();
+    }
 
 }
 
