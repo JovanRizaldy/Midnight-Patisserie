@@ -689,42 +689,48 @@ function startGameTimer() {
 
 }
 
-
 /* 24. COUNTDOWN SEQUENCE */
 
-function waitForCountdown(seconds) {
+let countdownInterval = null;
 
-    return new Promise((resolve) => {
-        setTimeout(resolve, seconds * 1000);
-    });
-
-}
-
-
-async function startCountdown() {
+function startCountdown() {
 
     const overlay = document.getElementById("countdown-overlay");
-
     const countdownNumber = document.getElementById("countdown-number");
 
-    overlay.classList.remove("hidden");
+    // Clear any previous countdown.
+    clearInterval(countdownInterval);
 
     const countdownSequence = ["3", "2", "1", "GO!"];
 
-    for (const number of countdownSequence) {
+    let currentStep = 0;
 
-        countdownNumber.textContent = number;
+    overlay.classList.remove("hidden");
 
-        await waitForCountdown(1000);
+    countdownNumber.textContent = countdownSequence[currentStep];
 
-    }
+    countdownInterval = setInterval(() => {
 
-    overlay.classList.add("hidden");
+        currentStep++;
 
-    startGameTimer();
+        if (currentStep < countdownSequence.length) {
+
+            countdownNumber.textContent = countdownSequence[currentStep];
+
+        } else {
+
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+
+            overlay.classList.add("hidden");
+
+            startGameTimer();
+
+        }
+
+    }, 1000);
 
 }
-
 
 /* 13. STARTUP */
 
