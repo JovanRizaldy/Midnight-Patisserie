@@ -615,21 +615,21 @@ function generateGameBoard() {
 // using a maximum of two turns.
 
 
-function canConnectTiles(firstTile, secondTile) {
+
+function findConnectionPath(firstTile, secondTile) {
 
     const board = document.getElementById("game-board");
-
     const tiles = Array.from(board.children);
 
     const firstIndex = tiles.indexOf(firstTile);
     const secondIndex = tiles.indexOf(secondTile);
 
     if (firstIndex === -1 || secondIndex === -1) {
-        return false;
+        return null;
     }
 
     if (firstIndex === secondIndex) {
-        return false;
+        return null;
     }
 
     const settings = DIFFICULTIES[gameState.selectedDifficulty];
@@ -637,7 +637,6 @@ function canConnectTiles(firstTile, secondTile) {
     const rows = settings.rows;
     const columns = settings.columns;
 
-    // Create a padded grid for outside-board paths.
     const paddedRows = rows + 2;
     const paddedColumns = columns + 2;
 
@@ -646,7 +645,6 @@ function canConnectTiles(firstTile, secondTile) {
         () => Array(paddedColumns).fill(0)
     );
 
-    // Mark occupied tiles as obstacles.
     tiles.forEach((tile, index) => {
 
         const row = Math.floor(index / columns) + 1;
@@ -664,11 +662,9 @@ function canConnectTiles(firstTile, secondTile) {
     const endRow = Math.floor(secondIndex / columns) + 1;
     const endColumn = (secondIndex % columns) + 1;
 
-    // Temporarily clear both selected positions.
     grid[startRow][startColumn] = 0;
     grid[endRow][endColumn] = 0;
 
-    // Up, right, down, left.
     const directions = [
         [-1, 0],
         [0, 1],
@@ -680,10 +676,10 @@ function canConnectTiles(firstTile, secondTile) {
         row: startRow,
         column: startColumn,
         direction: -1,
-        turns: 0
+        turns: 0,
+        path: [{ row: startRow, column: startColumn }]
     }];
 
-    // Track the minimum number of turns for each state.
     const bestTurns = Array.from(
         { length: paddedRows },
         () => Array.from(
@@ -700,7 +696,7 @@ function canConnectTiles(firstTile, secondTile) {
             current.row === endRow &&
             current.column === endColumn
         ) {
-            return true;
+            return current.path;
         }
 
         directions.forEach((direction, directionIndex) => {
@@ -717,7 +713,6 @@ function canConnectTiles(firstTile, secondTile) {
                 return;
             }
 
-            // Cannot pass through occupied tiles.
             if (grid[nextRow][nextColumn] === 1) {
                 return;
             }
@@ -729,13 +724,10 @@ function canConnectTiles(firstTile, secondTile) {
             const nextTurns =
                 current.turns + (turning ? 1 : 0);
 
-            // Maximum of two turns.
             if (nextTurns > 2) {
                 return;
             }
 
-            // Ignore this route if a better route
-            // already reached this state.
             if (
                 bestTurns[nextRow][nextColumn][directionIndex]
                 <= nextTurns
@@ -750,14 +742,117 @@ function canConnectTiles(firstTile, secondTile) {
                 row: nextRow,
                 column: nextColumn,
                 direction: directionIndex,
-                turns: nextTurns
+                turns: nextTurns,
+                path: [
+                    ...current.path,
+                    { row: nextRow, column: nextColumn }
+                ]
             });
 
         });
 
     }
 
-    return false;
+    return null;
+}
+
+function drawConnectionLine(path) {
+
+    const svg = document.getElementById("connection-svg");
+    const frame = document.querySelector(".game-board-frame");
+    const board = document.getElementById("game-board");
+
+    if (!svg || !frame || !board || !path) return;
+
+    const settings = DIFFICULTIES[gameState.selectedDifficulty];
+
+    const rows = settings.rows;
+    const columns = settings.columns;
+
+    const frameRect = frame.getBoundingClientRect();
+    const boardRect = board.getBoundingClientRect();
+    const tiles = Array.from(board.children);
+
+    if (tiles.length < rows * columns) return;
+
+    const firstRect = tiles[0].getBoundingClientRect();
+
+    const secondRect = tiles[1].getBoundingClientRect();
+    const belowRect = tiles[columns].getBoundingClientRect();
+
+    const horizontalGap = secondRect.left - firstRect.left;
+    const verticalGap = belowRect.top - firstRect.top;
+
+    const centerX = firstRect.left + firstRect.width / 2 - frameRect.left;
+    const centerY = firstRect.top + firstRect.height / 2 - frameRect.top;
+
+    const pitchX = horizontalGap;
+    const pitchY = verticalGap;
+
+    const boardLeft = boardRect.left - frameRect.left;
+    const boardTop = boardRect.top - frameRect.top;
+    const boardRight = boardRect.right - frameRect.left;
+    const boardBottom = boardRect.bottom - frameRect.top;
+
+    const points = path.map(cell => {
+
+        let x = centerX + (cell.column - 1) * pitchX;
+        let y = centerY + (cell.row - 1) * pitchY;
+
+        // Keep outside-board routes close to the board edges.
+        if (cell.column === 0) {
+            x = boardLeft;
+        }
+
+        if (cell.column === columns + 1) {
+            x = boardRight;
+        }
+
+        if (cell.row === 0) {
+            y = boardTop;
+        }
+
+        if (cell.row === rows + 1) {
+            y = boardBottom;
+        }
+
+        return `${x},${y}`;
+
+    });
+
+    svg.setAttribute(
+        "viewBox",
+        `0 0 ${frame.clientWidth} ${frame.clientHeight}`
+    );
+
+    svg.innerHTML = "";
+
+    const line = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "polyline"
+    );
+
+    line.setAttribute("points", points.join(" "));
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", "#E6CC91");
+    line.setAttribute("stroke-width", "4");
+    line.setAttribute("stroke-linecap", "round");
+    line.setAttribute("stroke-linejoin", "round");
+    line.setAttribute(
+        "filter",
+        "drop-shadow(0 0 5px #B89550)"
+    );
+
+    svg.appendChild(line);
+
+}
+
+/* Check whether two tiles can connect. */
+
+function canConnectTiles(firstTile, secondTile) {
+
+    return findConnectionPath(firstTile, secondTile) !== null;
+
 }
 
 
@@ -1182,11 +1277,21 @@ function handleTileClick(tile) {
     if (firstTile.dataset.image === tile.dataset.image) {
 
         // Check whether a valid path connects them.
-        if (canConnectTiles(firstTile, tile)) {
+    if (canConnectTiles(firstTile, tile)) {
 
-            console.log("Valid match! Tiles can be connected.");
+        console.log("Valid match! Tiles can be connected.");
+
+        const path = findConnectionPath(firstTile, tile);
+
+        drawConnectionLine(path);
+
+        setTimeout(() => {
+
+            document.getElementById("connection-svg").innerHTML = "";
 
             removeMatchedTiles(firstTile, tile);
+
+        }, 350);
 
         } else {
             console.log("Match blocked! No valid connecting path.");
