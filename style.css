@@ -542,3 +542,105 @@ input:focus-visible {
     }
 
 }
+
+
+/* ========================================
+   DIFFICULTY SELECTION
+   ======================================== */
+
+.difficulty-container {
+    width: 100%;
+    max-width: 520px;
+
+    padding: 42px 32px;
+
+    text-align: center;
+
+    background: rgba(25, 23, 19, 0.96);
+
+    border: 1px solid var(--border-gold);
+    border-radius: 6px;
+
+    box-shadow: 0 0 35px rgba(0, 0, 0, 0.45);
+}
+
+.difficulty-title {
+    margin-top: 18px;
+
+    color: var(--gold-light);
+    font-size: clamp(2rem, 6vw, 2.8rem);
+}
+
+.difficulty-description {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.difficulty-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    margin: 32px 0 20px;
+}
+
+.difficulty-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    padding: 18px 20px;
+
+    color: var(--ivory);
+    background: var(--bg-black);
+
+    border: 1px solid var(--border-gold);
+    border-radius: 4px;
+
+    transition: 0.25s ease;
+}
+
+.difficulty-card:hover {
+    border-color: var(--gold-light);
+    background: rgba(184, 149, 80, 0.08);
+}
+
+.difficulty-card.selected {
+    background: rgba(184, 149, 80, 0.12);
+
+    border-color: var(--gold-light);
+
+    box-shadow: 0 0 14px var(--gold-glow);
+}
+
+.difficulty-name {
+    color: var(--gold-light);
+
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+}
+
+.difficulty-size,
+.difficulty-pairs {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.selected-difficulty {
+    min-height: 24px;
+    margin-bottom: 24px;
+
+    color: var(--gold);
+    font-size: 0.8rem;
+}
+
+@media (max-width: 480px) {
+    .difficulty-container {
+        padding: 34px 20px;
+    }
+
+    .difficulty-card {
+        padding: 16px;
+    }
+}

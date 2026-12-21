@@ -140,13 +140,91 @@
 
                 <p>Midnight Patisserie</p>
 
-                <p id="version-text">Version 1.0.002</p>
+                <p id="version-text">Version 1.0.003</p>
 
             </footer>
 
         </div>
 
     </main>
+
+
+<!-- =================================
+     DIFFICULTY SELECTION
+================================== -->
+
+    <section id="difficulty-screen" class="screen hidden">
+
+        <div class="difficulty-container">
+
+            <header class="difficulty-header">
+
+                <p class="menu-subtitle">
+                    CHOOSE YOUR CHALLENGE
+                </p>
+
+                <h2 class="difficulty-title">
+                    Select Difficulty
+                </h2>
+
+                <div class="gold-divider"></div>
+
+                <p class="difficulty-description">
+                    How challenging would you like tonight's puzzle to be?
+                </p>
+
+            </header>
+
+
+            <div class="difficulty-options">
+
+                <button
+                    class="difficulty-card selected"
+                    data-difficulty="easy"
+                    type="button"
+                >
+                    <span class="difficulty-name">Easy</span>
+                    <span class="difficulty-size">6 × 8</span>
+                    <span class="difficulty-pairs">24 Pairs</span>
+                </button>
+
+
+                <button
+                    class="difficulty-card"
+                    data-difficulty="normal"
+                    type="button"
+                >
+                    <span class="difficulty-name">Normal</span>
+                    <span class="difficulty-size">8 × 8</span>
+                    <span class="difficulty-pairs">32 Pairs</span>
+                </button>
+
+
+                <button
+                    class="difficulty-card"
+                    data-difficulty="hard"
+                    type="button"
+                >
+                    <span class="difficulty-name">Hard</span>
+                    <span class="difficulty-size">10 × 10</span>
+                    <span class="difficulty-pairs">50 Pairs</span>
+                </button>
+
+            </div>
+
+
+            <p id="difficulty-description" class="selected-difficulty">
+                Easy — A relaxing puzzle experience.
+            </p>
+
+
+            <button id="difficulty-back-btn" class="menu-btn" type="button">
+                Back to Main Menu
+            </button>
+
+        </div>
+
+    </section>
 
 
     <!-- JAVASCRIPT -->

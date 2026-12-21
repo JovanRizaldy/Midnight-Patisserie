@@ -330,6 +330,8 @@ async function initializeGame() {
 
     createGoldParticles();
 
+    initializeDifficultySelection();
+
     const saveNameButton =
         document.getElementById("save-name-btn");
 
@@ -355,6 +357,78 @@ async function initializeGame() {
     await preloadEssentialAssets();
 
     showMainMenu();
+}
+
+
+/* 13. DIFFICULTY SELECTION */
+
+function showDifficultyScreen() {
+    document.getElementById("main-menu").classList.add("hidden");
+
+    document.getElementById("difficulty-screen").classList.remove("hidden");
+
+    gameState.currentPage = "difficulty";
+
+    updateDifficultySelection(gameState.selectedDifficulty);
+}
+
+
+function updateDifficultySelection(difficulty) {
+    gameState.selectedDifficulty = difficulty;
+
+    const cards = document.querySelectorAll(".difficulty-card");
+
+    cards.forEach((card) => {
+        card.classList.toggle(
+            "selected",
+            card.dataset.difficulty === difficulty
+        );
+    });
+
+    const descriptions = {
+        easy: "Easy — A relaxing puzzle experience.",
+        normal: "Normal — A balanced puzzle challenge.",
+        hard: "Hard — A challenging puzzle for experienced players."
+    };
+
+    document.getElementById("difficulty-description").textContent =
+        descriptions[difficulty];
+}
+
+
+function returnToMainMenu() {
+    document.getElementById("difficulty-screen").classList.add("hidden");
+
+    document.getElementById("main-menu").classList.remove("hidden");
+
+    gameState.currentPage = "main-menu";
+}
+
+
+/* 14. DIFFICULTY EVENT LISTENERS */
+
+function initializeDifficultySelection() {
+
+    document.getElementById("play-btn").addEventListener("click", () => {
+        showDifficultyScreen();
+    });
+
+    document.querySelectorAll(".difficulty-card").forEach((card) => {
+
+        card.addEventListener("click", () => {
+
+            const difficulty = card.dataset.difficulty;
+
+            updateDifficultySelection(difficulty);
+
+        });
+
+    });
+
+    document.getElementById("difficulty-back-btn").addEventListener(
+        "click",
+        returnToMainMenu
+    );
 }
 
 
