@@ -937,6 +937,60 @@ function increaseCombo() {
 
 }
 
+function calculateSpeedBonus() {
+
+    const currentTime = Date.now();
+
+    if (lastMatchTime === null) {
+        lastMatchTime = currentTime;
+        return 0;
+    }
+
+    const timeBetweenMatches =
+        (currentTime - lastMatchTime) / 1000;
+
+    lastMatchTime = currentTime;
+
+    if (timeBetweenMatches < 1) {
+        return 50;
+    }
+
+    if (timeBetweenMatches < 2) {
+        return 30;
+    }
+
+    if (timeBetweenMatches <= 3) {
+        return 10;
+    }
+
+    return 0;
+}
+
+function calculateComboBonus() {
+
+    if (gameState.combo <= 1) {
+        return 0;
+    }
+
+    if (gameState.combo === 2) {
+        return 50;
+    }
+
+    if (gameState.combo === 3) {
+        return 100;
+    }
+
+    if (gameState.combo === 4) {
+        return 150;
+    }
+
+    if (gameState.combo === 5) {
+        return 200;
+    }
+
+    return 250;
+}
+
 /* 21. REMOVE MATCHED TILES */
 
 function removeMatchedTiles(firstTile, secondTile) {
@@ -967,12 +1021,24 @@ function removeMatchedTiles(firstTile, secondTile) {
     // Increase combo after a successful match.
     increaseCombo();
 
-    // Award base match points.
-    gameState.score += GAME_CONFIG.baseMatchScore;
+    const speedBonus = calculateSpeedBonus();
+    const comboBonus = calculateComboBonus();
 
-    // Update displayed score.
+    const matchScore =
+        GAME_CONFIG.baseMatchScore +
+        speedBonus +
+        comboBonus;
+
+    gameState.score += matchScore;
+
     document.getElementById("game-score").textContent =
         gameState.score;
+
+    console.log("Base score:", GAME_CONFIG.baseMatchScore);
+    console.log("Speed bonus:", speedBonus);
+    console.log("Combo bonus:", comboBonus);
+    console.log("Match score:", matchScore);
+    console.log("Total score:", gameState.score);
 
     // Clear current selection.
     gameState.selectedTile = null;
@@ -1085,6 +1151,8 @@ function startGameScreen() {
 let gameTimerInterval = null;
 
 let comboResetTimeout = null;
+
+let lastMatchTime = null;
 
 /* 21. FORMAT TIMER */
 
