@@ -86,6 +86,7 @@ const gameState = {
 
     elapsedTime: 0,
     remainingTime: 0
+    selectedTile: null
 };
 
 
@@ -552,6 +553,10 @@ function generateGameBoard() {
 
         tile.appendChild(image);
 
+        tile.addEventListener("click", () => {
+            handleTileClick(tile);
+        });
+
         board.appendChild(tile);
 
     });
@@ -561,6 +566,7 @@ function generateGameBoard() {
     gameState.score = 0;
     gameState.combo = 0;
     gameState.highestCombo = 0;
+    gameState.selectedTile = null;
 
     document.getElementById("game-score").textContent = "0";
 
@@ -576,6 +582,53 @@ function generateGameBoard() {
     console.log(
         `${settings.pairs} pairs created`
     );
+}
+
+/* 19. TILE SELECTION */
+
+function handleTileClick(tile) {
+
+    if (!gameState.isPlaying || gameState.isPaused) {
+        return;
+    }
+
+    // Clicking an already selected tile deselects it.
+    if (gameState.selectedTile === tile) {
+
+        tile.classList.remove("selected");
+        gameState.selectedTile = null;
+
+        return;
+    }
+
+    // Select the first tile.
+    if (!gameState.selectedTile) {
+
+        gameState.selectedTile = tile;
+        tile.classList.add("selected");
+
+        return;
+    }
+
+    // Select the second tile.
+    const firstTile = gameState.selectedTile;
+
+    firstTile.classList.remove("selected");
+
+    gameState.selectedTile = tile;
+    tile.classList.add("selected");
+
+    // Temporary check: are both images identical?
+    if (firstTile.dataset.image === tile.dataset.image) {
+
+        console.log("Matching pair selected!");
+
+    } else {
+
+        console.log("Different tiles selected.");
+
+    }
+
 }
 
 /* 19. START GAME SCREEN */
