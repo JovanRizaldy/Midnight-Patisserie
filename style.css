@@ -644,3 +644,239 @@ input:focus-visible {
         padding: 16px;
     }
 }
+
+
+/* ========================================
+   GAME SCREEN
+   ======================================== */
+
+#game-screen {
+    align-items: flex-start;
+    padding-top: 25px;
+    padding-bottom: 30px;
+}
+
+.game-container {
+    width: 100%;
+    max-width: 900px;
+    margin: auto;
+
+    text-align: center;
+}
+
+.game-header {
+    margin-bottom: 22px;
+}
+
+.game-header h2 {
+    margin-top: 8px;
+    font-size: 2rem;
+}
+
+
+/* GAME INFORMATION */
+
+.game-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+
+    margin-bottom: 15px;
+}
+
+.info-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+
+    padding: 12px 8px;
+
+    background: var(--bg-charcoal);
+
+    border: 1px solid var(--border-gold);
+    border-radius: 4px;
+}
+
+.info-label {
+    color: var(--gold-dark);
+
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+}
+
+.info-value {
+    color: var(--gold-light);
+
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: bold;
+
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* TIMER PROGRESS */
+
+.game-timer-bar {
+    width: 100%;
+    height: 3px;
+
+    margin-bottom: 18px;
+
+    overflow: hidden;
+
+    background: rgba(184, 149, 80, 0.15);
+}
+
+#game-timer-progress {
+    width: 100%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        var(--gold-dark),
+        var(--gold-light)
+    );
+
+    transition: width 0.5s linear;
+}
+
+
+/* BOARD FRAME */
+
+.game-board-frame {
+    width: 100%;
+
+    padding: 12px;
+
+    background: var(--bg-charcoal);
+
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+
+    box-shadow:
+        0 0 25px rgba(184, 149, 80, 0.08),
+        inset 0 0 20px rgba(0, 0, 0, 0.4);
+}
+
+
+/* GAME BOARD */
+
+.game-board {
+    display: grid;
+
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+
+    gap: clamp(3px, 0.8vw, 8px);
+
+    width: 100%;
+}
+
+
+/* INDIVIDUAL TILE */
+
+.game-tile {
+    position: relative;
+
+    width: 100%;
+    aspect-ratio: 1 / 1;
+
+    min-width: 0;
+
+    padding: 3px;
+
+    overflow: hidden;
+
+    background: var(--bg-black);
+
+    border: 1px solid var(--border-gold);
+    border-radius: 5px;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.game-tile img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    border-radius: 3px;
+}
+
+.game-tile:hover {
+    border-color: var(--gold-light);
+
+    transform: scale(1.04);
+}
+
+.game-tile.selected {
+    border: 2px solid var(--gold-light);
+
+    box-shadow:
+        0 0 8px var(--gold),
+        0 0 16px var(--gold-glow);
+}
+
+
+/* EMPTY TILE */
+
+.game-tile.empty {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+
+/* GAME CONTROLS */
+
+.game-controls {
+    margin-top: 20px;
+}
+
+.game-controls .menu-btn {
+    max-width: 200px;
+}
+
+
+/* RESPONSIVE BOARD */
+
+@media (max-width: 600px) {
+
+    #game-screen {
+        padding: 15px 8px;
+    }
+
+    .game-container {
+        max-width: 100%;
+    }
+
+    .game-board-frame {
+        padding: 6px;
+    }
+
+    .game-board {
+        gap: 3px;
+    }
+
+    .game-tile {
+        padding: 2px;
+        border-radius: 3px;
+    }
+
+    .info-card {
+        padding: 9px 4px;
+    }
+
+    .info-value {
+        font-size: 1.15rem;
+    }
+
+}

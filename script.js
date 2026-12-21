@@ -413,6 +413,11 @@ function initializeDifficultySelection() {
         showDifficultyScreen();
     });
 
+    document.getElementById("start-game-btn").addEventListener(
+        "click",
+        startGameScreen
+    );
+
     document.querySelectorAll(".difficulty-card").forEach((card) => {
 
         card.addEventListener("click", () => {
@@ -429,6 +434,161 @@ function initializeDifficultySelection() {
         "click",
         returnToMainMenu
     );
+}
+
+
+/* ========================================
+   GAME BOARD GENERATION
+   ======================================== */
+
+
+/* 15. IMAGE COLLECTION */
+
+const TILE_IMAGE_COUNT = 80;
+
+function getTileImagePath(imageNumber) {
+    const formattedNumber = String(imageNumber).padStart(2, "0");
+
+    return `assets/tiles/tile${formattedNumber}.jpeg`;
+}
+
+
+/* 16. RANDOM IMAGE SELECTION */
+
+function getRandomImages(amount) {
+
+    const imageNumbers = Array.from(
+        { length: TILE_IMAGE_COUNT },
+        (_, index) => index + 1
+    );
+
+    // Shuffle image numbers.
+    for (let i = imageNumbers.length - 1; i > 0; i--) {
+
+        const randomIndex = Math.floor(Math.random() * (i + 1));
+
+        [imageNumbers[i], imageNumbers[randomIndex]] =
+            [imageNumbers[randomIndex], imageNumbers[i]];
+
+    }
+
+    // Select unique images.
+    return imageNumbers.slice(0, amount);
+}
+
+
+/* 17. CREATE TILE PAIRS */
+
+function generateTileData(difficulty) {
+
+    const settings = DIFFICULTIES[difficulty];
+
+    const selectedImages = getRandomImages(settings.pairs);
+
+    const tiles = [];
+
+    selectedImages.forEach((imageNumber) => {
+
+        const imagePath = getTileImagePath(imageNumber);
+
+        // Every image appears exactly twice.
+        tiles.push(imagePath);
+        tiles.push(imagePath);
+
+    });
+
+    // Shuffle tile positions.
+    for (let i = tiles.length - 1; i > 0; i--) {
+
+        const randomIndex = Math.floor(Math.random() * (i + 1));
+
+        [tiles[i], tiles[randomIndex]] =
+            [tiles[randomIndex], tiles[i]];
+
+    }
+
+    return tiles;
+}
+
+
+/* 18. GENERATE GAME BOARD */
+
+function generateGameBoard() {
+
+    const difficulty = gameState.selectedDifficulty;
+
+    const settings = DIFFICULTIES[difficulty];
+
+    const board = document.getElementById("game-board");
+
+    const tiles = generateTileData(difficulty);
+
+    board.innerHTML = "";
+
+    board.style.gridTemplateColumns =
+        `repeat(${settings.columns}, minmax(0, 1fr))`;
+
+    tiles.forEach((imagePath, index) => {
+
+        const tile = document.createElement("button");
+
+        tile.type = "button";
+
+        tile.className = "game-tile";
+
+        tile.dataset.index = index;
+
+        tile.dataset.image = imagePath;
+
+        const image = document.createElement("img");
+
+        image.src = imagePath;
+
+        image.alt = "Dessert tile";
+
+        image.draggable = false;
+
+        tile.appendChild(image);
+
+        board.appendChild(tile);
+
+    });
+
+    gameState.remainingPairs = settings.pairs;
+
+    gameState.score = 0;
+    gameState.combo = 0;
+    gameState.highestCombo = 0;
+
+    document.getElementById("game-score").textContent = "0";
+
+    document.getElementById("game-combo").textContent = "×0";
+
+    document.getElementById("game-difficulty-title").textContent =
+        settings.name;
+
+    console.log(
+        `Generated ${settings.rows} × ${settings.columns} board`
+    );
+
+    console.log(
+        `${settings.pairs} pairs created`
+    );
+}
+
+
+/* 19. START GAME SCREEN */
+
+function startGameScreen() {
+
+    document.getElementById("difficulty-screen").classList.add("hidden");
+
+    document.getElementById("game-screen").classList.remove("hidden");
+
+    gameState.currentPage = "game";
+
+    generateGameBoard();
+
 }
 
 
