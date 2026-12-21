@@ -492,6 +492,7 @@ function getRandomImages(amount) {
 
 /* 17. CREATE TILE PAIRS */
 
+
 function generateTileData(difficulty) {
 
     const settings = DIFFICULTIES[difficulty];
@@ -502,11 +503,9 @@ function generateTileData(difficulty) {
 
     selectedImages.forEach((imageNumber) => {
 
-        const imagePath = getTileImagePath(imageNumber);
-
-        // Every image appears exactly twice.
-        tiles.push(imagePath);
-        tiles.push(imagePath);
+        // Every image number appears exactly twice.
+        tiles.push(imageNumber);
+        tiles.push(imageNumber);
 
     });
 
@@ -541,7 +540,7 @@ function generateGameBoard() {
     board.style.gridTemplateColumns =
         `repeat(${settings.columns}, minmax(0, 1fr))`;
 
-    tiles.forEach((imagePath, index) => {
+    tiles.forEach((imageNumber, index) => {
 
         const tile = document.createElement("button");
 
@@ -551,16 +550,16 @@ function generateGameBoard() {
 
         tile.dataset.index = index;
 
-        tile.dataset.image = imagePath;
+        // Store the image number for matching.
+        tile.dataset.image = imageNumber;
 
+        // Temporary dessert emoji.
         const image = document.createElement("span");
 
         image.className = "test-tile-emoji";
 
         image.textContent =
-            TEST_TILE_EMOJIS[tileData.image - 1];
-
-        image.draggable = false;
+            TEST_TILE_EMOJIS[imageNumber - 1];
 
         tile.appendChild(image);
 
@@ -594,6 +593,7 @@ function generateGameBoard() {
         `${settings.pairs} pairs created`
     );
 }
+
 
 
 /* 20. CONNECTION PATH VALIDATION */
