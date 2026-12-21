@@ -450,14 +450,27 @@ function initializeDifficultySelection() {
 const TILE_IMAGE_COUNT = 80;
 
 // Temporary dessert emojis for testing.
+
 const TEST_TILE_EMOJIS = [
-    "🍰", "🧁", "🍩", "🍪",
-    "🍮", "🍫", "🍬", "🍭",
-    "🍦", "🍨", "🥐", "🥞",
-    "🧇", "🍓", "🍒", "🍡",
-    "🎂", "🍯", "🥧", "🍵",
-    "☕", "🫖", "🍎", "🍇"
+    "🍰", "🧁", "🍩", "🍪", "🍮",
+    "🍫", "🍬", "🍭", "🍦", "🍨",
+    "🥐", "🥞", "🧇", "🍓", "🍒",
+    "🍡", "🎂", "🍯", "🥧", "🍵",
+    "☕", "🫖", "🍎", "🍇", "🍉",
+    "🍊", "🍋", "🍌", "🍍", "🥝",
+    "🥥", "🍑", "🍐", "🫐", "🍈",
+    "🍏", "🍅", "🥕", "🌽", "🥑",
+    "🥨", "🥯", "🍞", "🧀", "🥖",
+    "🍕", "🍔", "🍟", "🌭", "🥪",
+    "🌮", "🌯", "🥗", "🍿", "🧈",
+    "🥚", "🍳", "🥓", "🍗", "🍖",
+    "🍤", "🍣", "🍱", "🥟", "🍥",
+    "🍜", "🍲", "🥘", "🫕", "🥣",
+    "🍚", "🍛", "🍙", "🍘", "🍢",
+    "🧋", "🥤", "🧃", "🍶", "🥛"
 ];
+
+console.log("Available test emojis:", TEST_TILE_EMOJIS.length);
 
 function getTileImagePath(imageNumber) {
     const formattedNumber = String(imageNumber).padStart(2, "0");
