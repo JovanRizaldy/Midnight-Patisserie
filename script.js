@@ -449,6 +449,16 @@ function initializeDifficultySelection() {
 
 const TILE_IMAGE_COUNT = 80;
 
+// Temporary dessert emojis for testing.
+const TEST_TILE_EMOJIS = [
+    "🍰", "🧁", "🍩", "🍪",
+    "🍮", "🍫", "🍬", "🍭",
+    "🍦", "🍨", "🥐", "🥞",
+    "🧇", "🍓", "🍒", "🍡",
+    "🎂", "🍯", "🥧", "🍵",
+    "☕", "🫖", "🍎", "🍇"
+];
+
 function getTileImagePath(imageNumber) {
     const formattedNumber = String(imageNumber).padStart(2, "0");
 
@@ -543,11 +553,12 @@ function generateGameBoard() {
 
         tile.dataset.image = imagePath;
 
-        const image = document.createElement("img");
+        const image = document.createElement("span");
 
-        image.src = imagePath;
+        image.className = "test-tile-emoji";
 
-        image.alt = "Dessert tile";
+        image.textContent =
+            TEST_TILE_EMOJIS[tileData.image - 1];
 
         image.draggable = false;
 
@@ -584,6 +595,143 @@ function generateGameBoard() {
     );
 }
 
+
+/* 20. CONNECTION PATH VALIDATION */
+
+// Check whether two tiles can be connected
+// using a maximum of two turns.
+
+function canConnectTiles(firstTile, secondTile) {
+
+    const board = document.getElementById("game-board");
+
+    const tiles = Array.from(board.children);
+
+    const firstIndex = tiles.indexOf(firstTile);
+    const secondIndex = tiles.indexOf(secondTile);
+
+    if (firstIndex === -1 || secondIndex === -1) {
+        return false;
+    }
+
+    const settings = DIFFICULTIES[gameState.selectedDifficulty];
+
+    const rows = settings.rows;
+    const columns = settings.columns;
+
+    // Create a padded board so routes can go
+    // around the outside of the actual board.
+
+    const paddedRows = rows + 2;
+    const paddedColumns = columns + 2;
+
+    const grid = Array.from(
+        { length: paddedRows },
+        () => Array(paddedColumns).fill(0)
+    );
+
+    tiles.forEach((tile, index) => {
+
+        const row = Math.floor(index / columns) + 1;
+        const column = (index % columns) + 1;
+
+        if (!tile.classList.contains("empty")) {
+            grid[row][column] = 1;
+        }
+
+    });
+
+    const startRow = Math.floor(firstIndex / columns) + 1;
+    const startColumn = (firstIndex % columns) + 1;
+
+    const endRow = Math.floor(secondIndex / columns) + 1;
+    const endColumn = (secondIndex % columns) + 1;
+
+    // Allow the destination tile to be reached.
+    grid[endRow][endColumn] = 0;
+
+    // Directions: up, right, down, left.
+    const directions = [
+        [-1, 0],
+        [0, 1],
+        [1, 0],
+        [0, -1]
+    ];
+
+    const queue = [{
+        row: startRow,
+        column: startColumn,
+        direction: -1,
+        turns: 0
+    }];
+
+    const visited = new Set();
+
+    while (queue.length > 0) {
+
+        const current = queue.shift();
+
+        if (
+            current.row === endRow &&
+            current.column === endColumn
+        ) {
+            return true;
+        }
+
+        directions.forEach((direction, directionIndex) => {
+
+            const nextRow = current.row + direction[0];
+            const nextColumn = current.column + direction[1];
+
+            const outsideGrid =
+                nextRow < 0 ||
+                nextRow >= paddedRows ||
+                nextColumn < 0 ||
+                nextColumn >= paddedColumns;
+
+            if (outsideGrid) {
+                return;
+            }
+
+            if (grid[nextRow][nextColumn] === 1) {
+                return;
+            }
+
+            const isTurning =
+                current.direction !== -1 &&
+                current.direction !== directionIndex;
+
+            const nextTurns =
+                current.turns + (isTurning ? 1 : 0);
+
+            if (nextTurns > 2) {
+                return;
+            }
+
+            const stateKey =
+                `${nextRow},${nextColumn},${directionIndex}`;
+
+            if (visited.has(stateKey)) {
+                return;
+            }
+
+            visited.add(stateKey);
+
+            queue.push({
+                row: nextRow,
+                column: nextColumn,
+                direction: directionIndex,
+                turns: nextTurns
+            });
+
+        });
+
+    }
+
+    return false;
+}
+
+
 /* 19. TILE SELECTION */
 
 function handleTileClick(tile) {
@@ -618,10 +766,19 @@ function handleTileClick(tile) {
     gameState.selectedTile = tile;
     tile.classList.add("selected");
 
-    // Temporary check: are both images identical?
+    // Check whether both tiles have identical images.
     if (firstTile.dataset.image === tile.dataset.image) {
 
-        console.log("Matching pair selected!");
+        // Check whether a valid path connects them.
+        if (canConnectTiles(firstTile, tile)) {
+
+            console.log("Valid match! Tiles can be connected.");
+
+        } else {
+
+            console.log("Match blocked! No valid connecting path.");
+
+        }
 
     } else {
 
