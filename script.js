@@ -928,6 +928,8 @@ function increaseCombo() {
     document.getElementById("game-combo").textContent =
         `×${gameState.combo}`;
 
+    showComboNotification();    
+
     console.log("Current combo:", gameState.combo);
     console.log("Highest combo:", gameState.highestCombo);
 
@@ -989,6 +991,55 @@ function calculateComboBonus() {
     }
 
     return 250;
+}
+
+function showComboNotification() {
+
+    const notification = document.getElementById(
+        "combo-notification"
+    );
+
+    if (gameState.combo < 2) {
+        notification.classList.add("hidden");
+        return;
+    }
+
+    notification.textContent =
+        `COMBO ×${gameState.combo}`;
+
+    // Remove previous celebration classes.
+    notification.classList.remove(
+        "combo-level-1",
+        "combo-level-2",
+        "combo-level-3",
+        "combo-level-4"
+    );
+
+    // Select celebration level.
+    let celebrationClass;
+
+    if (gameState.combo <= 4) {
+        celebrationClass = "combo-level-1";
+    } else if (gameState.combo <= 9) {
+        celebrationClass = "combo-level-2";
+    } else if (gameState.combo <= 14) {
+        celebrationClass = "combo-level-3";
+    } else {
+        celebrationClass = "combo-level-4";
+    }
+
+    // Restart the animation.
+    void notification.offsetWidth;
+
+    notification.classList.add(celebrationClass);
+    notification.classList.remove("hidden");
+
+    clearTimeout(notification.hideTimeout);
+
+    notification.hideTimeout = setTimeout(() => {
+        notification.classList.add("hidden");
+    }, 1200);
+
 }
 
 /* 21. REMOVE MATCHED TILES */
