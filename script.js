@@ -51,7 +51,8 @@ const STORAGE_KEYS = {
     preferences: "mp_preferences",
     bestScores: "mp_bestScores",
     statistics: "mp_statistics",
-    history: "mp_gameHistory"
+    history: "mp_gameHistory",
+    hasVisited: "mp_hasVisited"
 };
 
 
@@ -176,22 +177,188 @@ function createGoldParticles() {
     document.body.appendChild(particleContainer);
 }
 
+/* 9. LOADING SCREEN */
 
-/* 9. INITIALIZE THE GAME */
+function updateLoadingProgress(progress, message) {
+    const progressBar = document.getElementById("loading-progress");
+    const percentage = document.getElementById("loading-percentage");
+    const loadingMessage = document.getElementById("loading-message");
 
-function initializeGame() {
+    if (progressBar) {
+        progressBar.style.width = `${progress}%`;
+    }
+
+    if (percentage) {
+        percentage.textContent = `${progress}%`;
+    }
+
+    if (loadingMessage) {
+        loadingMessage.textContent = message;
+    }
+}
+
+
+async function preloadEssentialAssets() {
+    /*
+       Dessert images and other essential assets
+       will be added here in a later step.
+
+       For now, there are no external assets
+       that need to be preloaded.
+    */
+
+    const essentialAssets = [];
+
+    if (essentialAssets.length === 0) {
+        updateLoadingProgress(100, "Everything is ready...");
+
+        return;
+    }
+
+    let loadedAssets = 0;
+
+    const promises = essentialAssets.map((source) => {
+        return new Promise((resolve) => {
+            const image = new Image();
+
+            image.onload = () => {
+                loadedAssets++;
+
+                const progress = Math.round(
+                    (loadedAssets / essentialAssets.length) * 100
+                );
+
+                updateLoadingProgress(
+                    progress,
+                    "Preparing your experience..."
+                );
+
+                resolve();
+            };
+
+            image.onerror = () => {
+                console.warn("Failed to preload:", source);
+
+                loadedAssets++;
+
+                const progress = Math.round(
+                    (loadedAssets / essentialAssets.length) * 100
+                );
+
+                updateLoadingProgress(
+                    progress,
+                    "Preparing your experience..."
+                );
+
+                resolve();
+            };
+
+            image.src = source;
+        });
+    });
+
+    await Promise.all(promises);
+}
+
+
+/* 10. MAIN MENU */
+
+function showMainMenu() {
+    const loadingScreen = document.getElementById("loading-screen");
+    const mainMenu = document.getElementById("main-menu");
+
+    const welcomeMessage = document.getElementById("welcome-message");
+    const playerNameInput = document.getElementById("player-name");
+
+    const hasVisited = loadSavedData(
+        STORAGE_KEYS.hasVisited,
+        false
+    );
+
+    if (hasVisited) {
+        welcomeMessage.textContent =
+            `Welcome back, ${gameState.playerName}!`;
+    } else {
+        welcomeMessage.textContent =
+            "Welcome to Midnight Patisserie!";
+    }
+
+    playerNameInput.value =
+        gameState.playerName === DEFAULT_PLAYER_NAME
+            ? ""
+            : gameState.playerName;
+
+    loadingScreen.classList.add("hidden");
+    mainMenu.classList.remove("hidden");
+
+    gameState.currentPage = "main-menu";
+
+    saveData(STORAGE_KEYS.hasVisited, true);
+}
+
+
+/* 11. SAVE PLAYER NAME */
+
+function savePlayerName() {
+    const playerNameInput = document.getElementById("player-name");
+
+    const enteredName = playerNameInput.value.trim();
+
+    if (!enteredName) {
+        playerNameInput.value = gameState.playerName;
+        return;
+    }
+
+    gameState.playerName = enteredName;
+
+    saveData(
+        STORAGE_KEYS.playerName,
+        gameState.playerName
+    );
+
+    document.getElementById("welcome-message").textContent =
+        `Welcome back, ${gameState.playerName}!`;
+
+    playerNameInput.value = gameState.playerName;
+}
+
+
+/* 12. INITIALIZE THE GAME */
+
+async function initializeGame() {
     loadPlayerData();
 
     createGoldParticles();
 
+    const saveNameButton =
+        document.getElementById("save-name-btn");
+
+    saveNameButton.addEventListener(
+        "click",
+        savePlayerName
+    );
+
+    const playerNameInput =
+        document.getElementById("player-name");
+
+    playerNameInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            savePlayerName();
+        }
+    });
+
     console.log("Midnight Patisserie initialized!");
     console.log("Version:", GAME_CONFIG.version);
-    console.log("Player:", gameState.playerName);
-    console.log("Available difficulties:", DIFFICULTIES);
+
+    updateLoadingProgress(0, "Preparing your experience...");
+
+    await preloadEssentialAssets();
+
+    showMainMenu();
 }
 
 
-/* 10. STARTUP */
+/* 13. STARTUP */
 
 document.addEventListener("DOMContentLoaded", () => {
     initializeGame();

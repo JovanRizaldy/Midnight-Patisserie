@@ -22,8 +22,137 @@
 
 <body>
 
-    <!-- Game application will be added here -->
+    <!-- =================================
+         LOADING SCREEN
+    ================================== -->
+
+    <section id="loading-screen" class="screen">
+
+        <div class="loading-content">
+
+            <p class="loading-subtitle">
+                A LITTLE SWEETNESS AFTER DARK
+            </p>
+
+            <h1 class="loading-title">
+                Midnight Patisserie
+            </h1>
+
+            <div class="loading-divider"></div>
+
+            <p id="loading-message">
+                Preparing your experience...
+            </p>
+
+            <div class="loading-bar">
+                <div id="loading-progress"></div>
+            </div>
+
+            <p id="loading-percentage">0%</p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================
+         MAIN MENU
+    ================================== -->
+
+    <main id="main-menu" class="screen hidden">
+
+        <div class="menu-container">
+
+            <header class="menu-header">
+
+                <p class="menu-subtitle">
+                    A LITTLE SWEETNESS AFTER DARK
+                </p>
+
+                <h1 class="game-title">
+                    Midnight Patisserie
+                </h1>
+
+                <div class="gold-divider"></div>
+
+                <p id="welcome-message" class="welcome-message">
+                    Welcome to Midnight Patisserie!
+                </p>
+
+            </header>
+
+
+            <!-- PLAYER NAME -->
+
+            <section class="player-section">
+
+                <label for="player-name">
+                    PLAYER NAME
+                </label>
+
+                <div class="player-name-wrapper">
+
+                    <input
+                        type="text"
+                        id="player-name"
+                        maxlength="20"
+                        placeholder="Enter your name"
+                        autocomplete="off"
+                    >
+
+                    <button id="save-name-btn" type="button">
+                        Save
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- MAIN MENU BUTTONS -->
+
+            <nav class="menu-buttons">
+
+                <button id="play-btn" class="menu-btn primary-btn">
+                    Play
+                </button>
+
+                <button id="best-scores-btn" class="menu-btn">
+                    Best Scores
+                </button>
+
+                <button id="statistics-btn" class="menu-btn">
+                    Game Statistics
+                </button>
+
+                <button id="history-btn" class="menu-btn">
+                    Game History
+                </button>
+
+                <button id="settings-btn" class="menu-btn">
+                    Settings
+                </button>
+
+            </nav>
+
+
+            <footer class="menu-footer">
+
+                <p>Midnight Patisserie</p>
+
+                <p id="version-text">Version 1.0.002</p>
+
+            </footer>
+
+        </div>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
 
     <script src="script.js"></script>
+
 </body>
+
 </html>

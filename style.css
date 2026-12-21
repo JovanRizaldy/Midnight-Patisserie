@@ -181,3 +181,364 @@ input:focus-visible {
     outline: 2px solid var(--gold-light);
     outline-offset: 4px;
 }
+
+
+/* ========================================
+   MIDNIGHT PATISSERIE
+   LOADING SCREEN & MAIN MENU
+   ======================================== */
+
+
+/* 1. GENERAL SCREEN SETTINGS */
+
+.screen {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 30px 20px;
+}
+
+
+/* 2. LOADING SCREEN */
+
+#loading-screen {
+    background:
+        radial-gradient(
+            ellipse at center,
+            rgba(184, 149, 80, 0.09),
+            transparent 65%
+        );
+}
+
+.loading-content {
+    width: 100%;
+    max-width: 440px;
+
+    text-align: center;
+}
+
+.loading-subtitle,
+.menu-subtitle {
+    color: var(--gold);
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    font-weight: 600;
+}
+
+.loading-title {
+    margin-top: 22px;
+
+    font-size: clamp(2.2rem, 7vw, 3.5rem);
+    line-height: 1.2;
+
+    color: var(--gold-light);
+
+    text-shadow:
+        0 0 25px rgba(230, 204, 145, 0.12);
+}
+
+.loading-divider {
+    width: 90px;
+    height: 1px;
+
+    margin: 28px auto;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--gold-light),
+        transparent
+    );
+}
+
+#loading-message {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+}
+
+.loading-bar {
+    width: 100%;
+    height: 3px;
+
+    margin-top: 24px;
+
+    overflow: hidden;
+
+    background: rgba(184, 149, 80, 0.15);
+    border-radius: 10px;
+}
+
+#loading-progress {
+    width: 0%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        var(--gold-dark),
+        var(--gold-light)
+    );
+
+    box-shadow: 0 0 12px var(--gold);
+
+    transition: width 0.3s ease;
+}
+
+#loading-percentage {
+    margin-top: 12px;
+
+    color: var(--gold);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+}
+
+
+/* 3. MAIN MENU CONTAINER */
+
+#main-menu {
+    background:
+        radial-gradient(
+            ellipse at center,
+            rgba(184, 149, 80, 0.055),
+            transparent 70%
+        );
+}
+
+.menu-container {
+    width: 100%;
+    max-width: 460px;
+
+    padding: 42px 32px;
+
+    text-align: center;
+
+    background: rgba(25, 23, 19, 0.94);
+
+    border: 1px solid var(--border-gold);
+    border-radius: 6px;
+
+    box-shadow:
+        0 0 35px rgba(0, 0, 0, 0.45),
+        inset 0 0 25px rgba(184, 149, 80, 0.025);
+}
+
+
+/* 4. MAIN MENU HEADER */
+
+.menu-header {
+    margin-bottom: 32px;
+}
+
+.game-title {
+    margin-top: 16px;
+
+    font-size: clamp(2rem, 7vw, 3rem);
+    line-height: 1.2;
+
+    color: var(--gold-light);
+}
+
+.gold-divider {
+    width: 80px;
+    height: 1px;
+
+    margin: 22px auto;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--gold),
+        transparent
+    );
+}
+
+.welcome-message {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+
+/* 5. PLAYER NAME SECTION */
+
+.player-section {
+    margin-bottom: 30px;
+    text-align: left;
+}
+
+.player-section label {
+    display: block;
+
+    margin-bottom: 10px;
+
+    color: var(--gold);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+}
+
+.player-name-wrapper {
+    display: flex;
+    gap: 8px;
+}
+
+.player-name-wrapper input {
+    flex: 1;
+    min-width: 0;
+
+    padding: 12px 14px;
+
+    color: var(--ivory);
+    background: var(--bg-black);
+
+    border: 1px solid var(--border-gold);
+    border-radius: 3px;
+
+    outline: none;
+}
+
+.player-name-wrapper input:focus {
+    border-color: var(--gold-light);
+
+    box-shadow:
+        0 0 10px rgba(230, 204, 145, 0.1);
+}
+
+.player-name-wrapper input::placeholder {
+    color: #716958;
+}
+
+#save-name-btn {
+    padding: 0 17px;
+
+    color: var(--bg-black);
+    background: var(--gold);
+
+    border: 1px solid var(--gold);
+    border-radius: 3px;
+
+    font-size: 0.8rem;
+    font-weight: 600;
+
+    transition: 0.25s ease;
+}
+
+#save-name-btn:hover {
+    background: var(--gold-light);
+}
+
+
+/* 6. MAIN MENU BUTTONS */
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+.menu-btn {
+    width: 100%;
+
+    padding: 14px 20px;
+
+    color: var(--gold-light);
+    background: transparent;
+
+    border: 1px solid var(--border-gold);
+    border-radius: 3px;
+
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.menu-btn:hover {
+    color: var(--bg-black);
+    background: var(--gold-light);
+
+    border-color: var(--gold-light);
+
+    transform: translateY(-2px);
+}
+
+.primary-btn {
+    color: var(--bg-black);
+    background: linear-gradient(
+        135deg,
+        var(--gold-light),
+        var(--gold)
+    );
+
+    border-color: var(--gold-light);
+
+    font-weight: 600;
+}
+
+.primary-btn:hover {
+    background: var(--ivory);
+    border-color: var(--ivory);
+}
+
+
+/* 7. MAIN MENU FOOTER */
+
+.menu-footer {
+    margin-top: 32px;
+
+    color: var(--text-muted);
+    font-size: 0.7rem;
+
+    letter-spacing: 1px;
+}
+
+.menu-footer p + p {
+    margin-top: 5px;
+
+    color: var(--gold-dark);
+    font-size: 0.65rem;
+}
+
+
+/* 8. MOBILE RESPONSIVENESS */
+
+@media (max-width: 480px) {
+
+    .menu-container {
+        padding: 34px 22px;
+    }
+
+    .menu-header {
+        margin-bottom: 26px;
+    }
+
+    .game-title {
+        font-size: 2.1rem;
+    }
+
+    .menu-btn {
+        padding: 13px 16px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .menu-btn,
+    #save-name-btn,
+    #loading-progress {
+        transition: none;
+    }
+
+}
