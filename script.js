@@ -85,7 +85,7 @@ const gameState = {
     isPaused: false,
 
     elapsedTime: 0,
-    remainingTime: 0
+    remainingTime: 0,
     selectedTile: null
 };
 
