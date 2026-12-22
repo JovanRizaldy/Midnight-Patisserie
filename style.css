@@ -1200,3 +1200,51 @@ input:focus-visible {
         transform: translateY(-25px);
     }
 }
+
+
+/* ========================================
+   PRIVACY PAUSE MODE
+   ======================================== */
+
+.pause-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    background: rgba(13, 12, 10, 0.98);
+    backdrop-filter: blur(12px);
+}
+
+.pause-content {
+    width: 100%;
+    max-width: 360px;
+    padding: 35px 25px;
+
+    text-align: center;
+
+    background: var(--bg-panel);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+
+    box-shadow:
+        0 0 25px rgba(184, 149, 80, 0.15),
+        inset 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+.pause-title {
+    margin-bottom: 12px;
+    color: var(--gold-light);
+    font-family: var(--font-heading);
+    font-size: 1.7rem;
+}
+
+.pause-message {
+    margin-bottom: 28px;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}

@@ -335,6 +335,8 @@ async function initializeGame() {
 
     initializeDifficultySelection();
 
+    initializePauseMode();
+
     const saveNameButton =
         document.getElementById("save-name-btn");
 
@@ -1015,9 +1017,68 @@ function showBoardNotification(message) {
    COMBO SYSTEM
    ======================================== */
 
+// Start or restart the combo countdown.
+function startComboTimer() {
+
+    clearTimeout(comboResetTimeout);
+
+    comboTimerStartedAt = Date.now();
+
+    comboResetTimeout = setTimeout(() => {
+
+        comboTimeRemaining = 0;
+        comboTimerStartedAt = null;
+
+        resetCombo();
+
+    }, comboTimeRemaining);
+
+}
+
+
+// Pause the combo countdown.
+function pauseComboTimer() {
+
+    if (comboResetTimeout) {
+
+        clearTimeout(comboResetTimeout);
+
+        comboResetTimeout = null;
+
+        const elapsed = Date.now() - comboTimerStartedAt;
+
+        comboTimeRemaining = Math.max(
+            0,
+            comboTimeRemaining - elapsed
+        );
+
+        comboTimerStartedAt = null;
+
+    }
+
+}
+
+
+// Resume the combo countdown.
+function resumeComboTimer() {
+
+    if (gameState.combo > 0 && comboTimeRemaining > 0) {
+
+        startComboTimer();
+
+    }
+
+}
+
+
+// Reset the combo.
 function resetCombo() {
 
     clearTimeout(comboResetTimeout);
+
+    comboResetTimeout = null;
+    comboTimeRemaining = 0;
+    comboTimerStartedAt = null;
 
     gameState.combo = 0;
 
@@ -1027,6 +1088,8 @@ function resetCombo() {
 
 }
 
+
+// Increase the combo.
 function increaseCombo() {
 
     clearTimeout(comboResetTimeout);
@@ -1040,14 +1103,14 @@ function increaseCombo() {
     document.getElementById("game-combo").textContent =
         `×${gameState.combo}`;
 
-    showComboNotification();    
+    showComboNotification();
 
     console.log("Current combo:", gameState.combo);
     console.log("Highest combo:", gameState.highestCombo);
 
-    comboResetTimeout = setTimeout(() => {
-        resetCombo();
-    }, GAME_CONFIG.comboDuration);
+    comboTimeRemaining = GAME_CONFIG.comboDuration;
+
+    startComboTimer();
 
 }
 
@@ -1379,6 +1442,8 @@ function startGameScreen() {
 let gameTimerInterval = null;
 
 let comboResetTimeout = null;
+let comboTimeRemaining = 0;
+let comboTimerStartedAt = null;
 
 let lastMatchTime = null;
 
@@ -1457,6 +1522,61 @@ function startGameTimer() {
     }, 1000);
 
 }
+
+
+// ========================================
+// PRIVACY PAUSE MODE
+// ========================================
+
+function pauseGame() {
+
+    if (!gameState.isPlaying || gameState.isPaused) {
+        return;
+    }
+
+    gameState.isPaused = true;
+
+    pauseComboTimer();
+
+    document.getElementById("pause-overlay").classList.remove("hidden");
+
+    console.log("Game paused.");
+
+}
+
+
+function resumeGame() {
+
+    if (!gameState.isPaused) {
+        return;
+    }
+
+    gameState.isPaused = false;
+
+    resumeComboTimer();
+
+    document.getElementById("pause-overlay").classList.add("hidden");
+
+    console.log("Game resumed.");
+
+}
+
+
+// Initialize pause and resume buttons.
+function initializePauseMode() {
+
+    document.getElementById("pause-btn").addEventListener(
+        "click",
+        pauseGame
+    );
+
+    document.getElementById("resume-btn").addEventListener(
+        "click",
+        resumeGame
+    );
+
+}
+
 
 /* 24. COUNTDOWN SEQUENCE */
 
