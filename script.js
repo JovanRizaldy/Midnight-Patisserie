@@ -780,7 +780,7 @@ function drawConnectionLine(path) {
         frame.clientHeight
     );
 
-    const frameRect = frame.getBoundingClientRect();
+    const svgRect = svg.getBoundingClientRect();
     const boardRect = board.getBoundingClientRect();
     const tiles = Array.from(board.children);
 
@@ -794,16 +794,16 @@ function drawConnectionLine(path) {
     const horizontalGap = secondRect.left - firstRect.left;
     const verticalGap = belowRect.top - firstRect.top;
 
-    const centerX = firstRect.left + firstRect.width / 2 - frameRect.left;
-    const centerY = firstRect.top + firstRect.height / 2 - frameRect.top;
+    const centerX = firstRect.left + firstRect.width / 2 - svgRect.left;
+    const centerY = firstRect.top + firstRect.height / 2 - svgRect.top;
 
     const pitchX = horizontalGap;
     const pitchY = verticalGap;
 
-    const boardLeft = boardRect.left - frameRect.left;
-    const boardTop = boardRect.top - frameRect.top;
-    const boardRight = boardRect.right - frameRect.left;
-    const boardBottom = boardRect.bottom - frameRect.top;
+    const boardLeft = boardRect.left - svgRect.left;
+    const boardTop = boardRect.top - svgRect.top;
+    const boardRight = boardRect.right - svgRect.left;
+    const boardBottom = boardRect.bottom - svgRect.top;
 
     const points = path.map(cell => {
 
@@ -833,7 +833,7 @@ function drawConnectionLine(path) {
 
     svg.setAttribute(
         "viewBox",
-        `0 0 ${frame.clientWidth} ${frame.clientHeight}`
+        `0 0 ${svg.clientWidth} ${svg.clientHeight}`
     );
 
     svg.innerHTML = "";
