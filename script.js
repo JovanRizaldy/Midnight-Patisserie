@@ -769,18 +769,16 @@ function drawConnectionLine(path) {
     const rows = settings.rows;
     const columns = settings.columns;
 
-    // Synchronize SVG dimensions with the current board layout.
-    svg.setAttribute(
-        "width",
-        frame.clientWidth
-    );
-
-    svg.setAttribute(
-        "height",
-        frame.clientHeight
-    );
-
+    // Synchronize SVG dimensions with its visible area.
     const svgRect = svg.getBoundingClientRect();
+
+    const svgWidth = svgRect.width;
+    const svgHeight = svgRect.height;
+
+    svg.setAttribute("width", svgWidth);
+    svg.setAttribute("height", svgHeight);
+    svg.setAttribute("viewBox", `0 0 ${svgWidth} ${svgHeight}`);
+
     const boardRect = board.getBoundingClientRect();
     const tiles = Array.from(board.children);
 
@@ -830,11 +828,6 @@ function drawConnectionLine(path) {
         return `${x},${y}`;
 
     });
-
-    svg.setAttribute(
-        "viewBox",
-        `0 0 ${svg.clientWidth} ${svg.clientHeight}`
-    );
 
     svg.innerHTML = "";
 
