@@ -1159,74 +1159,90 @@ function showScoreNotification(base, speed, combo) {
 
 /* 21. REMOVE MATCHED TILES */
 
+
 function removeMatchedTiles(firstTile, secondTile) {
+
+    // Prevent additional selections during the animation.
+    gameState.isAnimating = true;
 
     // Remove selection styling.
     firstTile.classList.remove("selected");
     secondTile.classList.remove("selected");
 
-    // Mark both positions as empty.
-    firstTile.classList.add("empty");
-    secondTile.classList.add("empty");
-
-    // Remove their stored image identifiers.
-    firstTile.dataset.image = "";
-    secondTile.dataset.image = "";
-
-    // Remove the emoji contents.
-    firstTile.innerHTML = "";
-    secondTile.innerHTML = "";
-
-    // Prevent interaction with empty positions.
+    // Disable interaction.
     firstTile.disabled = true;
     secondTile.disabled = true;
 
-    // Update remaining pairs.
-    gameState.remainingPairs--;
-
-    // Increase combo after a successful match.
-    increaseCombo();
-
-    const speedBonus = calculateSpeedBonus();
-    const comboBonus = calculateComboBonus();
-
-    const matchScore =
-        GAME_CONFIG.baseMatchScore +
-        speedBonus +
-        comboBonus;
-
-    gameState.score += matchScore;
-
-    document.getElementById("game-score").textContent =
-        gameState.score;
-
-    // Display individual score components.
-    showScoreNotification(
-        GAME_CONFIG.baseMatchScore,
-        speedBonus,
-        comboBonus
-    );        
-
-    console.log("Base score:", GAME_CONFIG.baseMatchScore);
-    console.log("Speed bonus:", speedBonus);
-    console.log("Combo bonus:", comboBonus);
-    console.log("Match score:", matchScore);
-    console.log("Total score:", gameState.score);
+    // Play the golden disappearance animation.
+    firstTile.classList.add("matched");
+    secondTile.classList.add("matched");
 
     // Clear current selection.
     gameState.selectedTile = null;
 
-    console.log("Pair removed!");
-    console.log("Remaining pairs:", gameState.remainingPairs);
-    console.log("Current score:", gameState.score);
+    // Wait for the animation to finish.
+    setTimeout(() => {
 
-    // Check for deadlock and rearrange the board if necessary.
-    if (
-        gameState.remainingPairs > 0 &&
-        !hasAnyValidMove()
-    ) {
-        shuffleRemainingTiles();
-    }
+        // Mark both positions as empty.
+        firstTile.classList.add("empty");
+        secondTile.classList.add("empty");
+
+        // Remove stored image identifiers.
+        firstTile.dataset.image = "";
+        secondTile.dataset.image = "";
+
+        // Remove their contents.
+        firstTile.innerHTML = "";
+        secondTile.innerHTML = "";
+
+        // Update remaining pairs.
+        gameState.remainingPairs--;
+
+        // Increase combo after a successful match.
+        increaseCombo();
+
+        const speedBonus = calculateSpeedBonus();
+        const comboBonus = calculateComboBonus();
+
+        const matchScore =
+            GAME_CONFIG.baseMatchScore +
+            speedBonus +
+            comboBonus;
+
+        gameState.score += matchScore;
+
+        document.getElementById("game-score").textContent =
+            gameState.score;
+
+        // Display individual score components.
+        showScoreNotification(
+            GAME_CONFIG.baseMatchScore,
+            speedBonus,
+            comboBonus
+        );
+
+        console.log("Base score:", GAME_CONFIG.baseMatchScore);
+        console.log("Speed bonus:", speedBonus);
+        console.log("Combo bonus:", comboBonus);
+        console.log("Match score:", matchScore);
+        console.log("Total score:", gameState.score);
+
+        console.log("Pair removed!");
+        console.log("Remaining pairs:", gameState.remainingPairs);
+        console.log("Current score:", gameState.score);
+
+        // Allow tile selection again.
+        gameState.isAnimating = false;
+
+        // Check for deadlock and rearrange the board if necessary.
+        if (
+            gameState.remainingPairs > 0 &&
+            !hasAnyValidMove()
+        ) {
+            shuffleRemainingTiles();
+        }
+
+    }, 350);
 
 }
 
@@ -1235,7 +1251,11 @@ function removeMatchedTiles(firstTile, secondTile) {
 
 function handleTileClick(tile) {
 
-    if (!gameState.isPlaying || gameState.isPaused) {
+    if (
+        !gameState.isPlaying ||
+        gameState.isPaused ||
+        gameState.isAnimating
+    ) {
         return;
     }
 
