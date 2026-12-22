@@ -759,18 +759,17 @@ function findConnectionPath(firstTile, secondTile) {
 function drawConnectionLine(path) {
 
     const svg = document.getElementById("connection-svg");
-    const frame = document.querySelector(".game-board-frame");
     const board = document.getElementById("game-board");
 
-    if (!svg || !frame || !board || !path) return;
+    if (!svg || !board || !path) return;
 
     const settings = DIFFICULTIES[gameState.selectedDifficulty];
 
     const rows = settings.rows;
     const columns = settings.columns;
 
-    // Synchronize SVG dimensions with its visible area.
     const svgRect = svg.getBoundingClientRect();
+    const boardRect = board.getBoundingClientRect();
 
     const svgWidth = svgRect.width;
     const svgHeight = svgRect.height;
@@ -779,24 +778,9 @@ function drawConnectionLine(path) {
     svg.setAttribute("height", svgHeight);
     svg.setAttribute("viewBox", `0 0 ${svgWidth} ${svgHeight}`);
 
-    const boardRect = board.getBoundingClientRect();
     const tiles = Array.from(board.children);
 
     if (tiles.length < rows * columns) return;
-
-    const firstRect = tiles[0].getBoundingClientRect();
-
-    const secondRect = tiles[1].getBoundingClientRect();
-    const belowRect = tiles[columns].getBoundingClientRect();
-
-    const horizontalGap = secondRect.left - firstRect.left;
-    const verticalGap = belowRect.top - firstRect.top;
-
-    const centerX = firstRect.left + firstRect.width / 2 - svgRect.left;
-    const centerY = firstRect.top + firstRect.height / 2 - svgRect.top;
-
-    const pitchX = horizontalGap;
-    const pitchY = verticalGap;
 
     const boardLeft = boardRect.left - svgRect.left;
     const boardTop = boardRect.top - svgRect.top;
@@ -805,24 +789,61 @@ function drawConnectionLine(path) {
 
     const points = path.map(cell => {
 
-        let x = centerX + (cell.column - 1) * pitchX;
-        let y = centerY + (cell.row - 1) * pitchY;
+        let x;
+        let y;
 
-        // Keep outside-board routes close to the board edges.
+        // Calculate horizontal position.
         if (cell.column === 0) {
+
             x = boardLeft;
-        }
 
-        if (cell.column === columns + 1) {
+        } else if (cell.column === columns + 1) {
+
             x = boardRight;
+
+        } else {
+
+            const tileIndex = cell.column - 1;
+            const tileRect = tiles[tileIndex].getBoundingClientRect();
+
+            x = tileRect.left + tileRect.width / 2 - svgRect.left;
+
         }
 
+        // Calculate vertical position.
         if (cell.row === 0) {
+
             y = boardTop;
+
+        } else if (cell.row === rows + 1) {
+
+            y = boardBottom;
+
+        } else {
+
+            const tileIndex = (cell.row - 1) * columns;
+            const tileRect = tiles[tileIndex].getBoundingClientRect();
+
+            y = tileRect.top + tileRect.height / 2 - svgRect.top;
+
         }
 
-        if (cell.row === rows + 1) {
-            y = boardBottom;
+        // Use actual tile centers for interior intersections.
+        if (
+            cell.row >= 1 &&
+            cell.row <= rows &&
+            cell.column >= 1 &&
+            cell.column <= columns
+        ) {
+
+            const tileIndex =
+                (cell.row - 1) * columns + (cell.column - 1);
+
+            const tileRect = tiles[tileIndex].getBoundingClientRect();
+
+            x = tileRect.left + tileRect.width / 2 - svgRect.left;
+            y = tileRect.top + tileRect.height / 2 - svgRect.top;
+
         }
 
         return `${x},${y}`;
