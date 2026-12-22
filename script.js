@@ -833,15 +833,7 @@ function drawConnectionLine(path) {
     );
 
     line.setAttribute("points", points.join(" "));
-    line.setAttribute("fill", "none");
-    line.setAttribute("stroke", "#E6CC91");
-    line.setAttribute("stroke-width", "4");
-    line.setAttribute("stroke-linecap", "round");
-    line.setAttribute("stroke-linejoin", "round");
-    line.setAttribute(
-        "filter",
-        "drop-shadow(0 0 5px #B89550)"
-    );
+    line.classList.add("connection-line");
 
     svg.appendChild(line);
 

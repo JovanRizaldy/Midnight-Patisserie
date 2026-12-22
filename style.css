@@ -772,6 +772,28 @@ input:focus-visible {
     z-index: 10;
 }
 
+.connection-line {
+    fill: none;
+    stroke: #E6CC91;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter:
+        drop-shadow(0 0 5px #B89550)
+        drop-shadow(0 0 10px rgba(230, 204, 145, 0.5));
+
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+
+    animation: drawConnection 0.35s ease forwards;
+}
+
+@keyframes drawConnection {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
 
 /* GAME BOARD */
 
