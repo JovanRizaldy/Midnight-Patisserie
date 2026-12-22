@@ -769,6 +769,17 @@ function drawConnectionLine(path) {
     const rows = settings.rows;
     const columns = settings.columns;
 
+    // Synchronize SVG dimensions with the current board layout.
+    svg.setAttribute(
+        "width",
+        frame.clientWidth
+    );
+
+    svg.setAttribute(
+        "height",
+        frame.clientHeight
+    );
+
     const frameRect = frame.getBoundingClientRect();
     const boardRect = board.getBoundingClientRect();
     const tiles = Array.from(board.children);

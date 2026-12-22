@@ -912,6 +912,21 @@ input:focus-visible {
 
 @media (max-width: 600px) {
 
+    html,
+    body {
+        overflow: hidden;
+        height: 100%;
+    }
+
+    #game-screen {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: none;
+    }
+
     #game-screen {
         padding: 15px 8px;
     }
