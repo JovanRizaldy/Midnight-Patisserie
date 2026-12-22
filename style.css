@@ -1248,3 +1248,151 @@ input:focus-visible {
     color: var(--text-muted);
     font-size: 0.95rem;
 }
+
+
+/* ========================================
+   VICTORY SCREEN
+   ======================================== */
+
+#victory-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    overflow-y: auto;
+    background: rgba(13, 12, 10, 0.97);
+    backdrop-filter: blur(10px);
+}
+
+.victory-card {
+    width: 100%;
+    max-width: 440px;
+    margin: auto;
+    padding: 30px 25px;
+
+    text-align: center;
+
+    background:
+        linear-gradient(
+            145deg,
+            #211E18,
+            #0D0C0A
+        );
+
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+
+    box-shadow:
+        0 0 30px rgba(184, 149, 80, 0.15),
+        inset 0 0 25px rgba(184, 149, 80, 0.04);
+}
+
+.victory-decoration {
+    color: var(--gold-light);
+    font-size: 1.5rem;
+    text-shadow: 0 0 15px var(--gold);
+    margin: 8px 0;
+}
+
+.victory-subtitle {
+    color: var(--gold);
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    margin-top: 12px;
+}
+
+.victory-title {
+    color: var(--gold-light);
+    font-family: var(--font-heading);
+    font-size: clamp(2.2rem, 8vw, 3rem);
+    margin: 8px 0;
+    text-shadow: 0 0 20px rgba(230, 204, 145, 0.25);
+}
+
+.victory-message {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 22px;
+}
+
+.victory-stars {
+    color: var(--gold-light);
+    font-size: 2.5rem;
+    letter-spacing: 8px;
+    margin: 15px 0 25px;
+    text-shadow: 0 0 15px var(--gold);
+}
+
+.victory-score-section {
+    padding: 18px;
+    margin-bottom: 18px;
+
+    background: rgba(184, 149, 80, 0.07);
+    border: 1px solid var(--border-gold);
+    border-radius: 6px;
+}
+
+.victory-score-section p {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+}
+
+.victory-score-section h2 {
+    color: var(--gold-light);
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    margin: 5px 0;
+}
+
+#victory-personal-best {
+    color: var(--gold);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+}
+
+.victory-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.victory-detail {
+    padding: 14px 8px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-gold);
+    border-radius: 6px;
+}
+
+.victory-detail span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    margin-bottom: 6px;
+}
+
+.victory-detail strong {
+    color: var(--gold-light);
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+}
+
+.victory-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.victory-actions button {
+    width: 100%;
+}
+
+@media (max-width: 600px) {
+    .victory-card {
+        padding: 25px 18px;
+    }
+
+    .victory-stars {
+        font-size: 2.1rem;
+    }
+}

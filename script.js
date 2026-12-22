@@ -14,6 +14,9 @@ const GAME_CONFIG = {
 
     baseMatchScore: 100,
 
+    completionBonus: 500,
+    remainingTimeBonus: 10,    
+
     particleCount: 24
 };
 
@@ -119,6 +122,205 @@ function saveData(key, data) {
 
         return false;
     }
+}
+
+
+// ========================================
+// PERSONAL BEST SCORES
+// ========================================
+
+function updateBestScore() {
+
+    const bestScores = loadSavedData(
+        STORAGE_KEYS.bestScores,
+        {
+            easy: 0,
+            normal: 0,
+            hard: 0
+        }
+    );
+
+    const difficulty = gameState.selectedDifficulty;
+
+    const previousBest = Number(bestScores[difficulty]) || 0;
+
+    const isNewBest = gameState.score > previousBest;
+
+    if (isNewBest) {
+
+        bestScores[difficulty] = gameState.score;
+
+        saveData(STORAGE_KEYS.bestScores, bestScores);
+
+    }
+
+    return isNewBest;
+
+}
+
+
+// ========================================
+// VICTORY STAR RATING
+// ========================================
+
+const STAR_THRESHOLDS = {
+    easy: {
+        twoStars: {
+            score: 3500,
+            remainingTime: 75
+        },
+        threeStars: {
+            score: 4500,
+            remainingTime: 150,
+            highestCombo: 8
+        }
+    },
+
+    normal: {
+        twoStars: {
+            score: 4500,
+            remainingTime: 105
+        },
+        threeStars: {
+            score: 6000,
+            remainingTime: 210,
+            highestCombo: 10
+        }
+    },
+
+    hard: {
+        twoStars: {
+            score: 7000,
+            remainingTime: 150
+        },
+        threeStars: {
+            score: 9000,
+            remainingTime: 300,
+            highestCombo: 12
+        }
+    }
+};
+
+
+function calculateStarRating() {
+
+    const thresholds =
+        STAR_THRESHOLDS[gameState.selectedDifficulty];
+
+    const score = gameState.score;
+    const remainingTime = gameState.remainingTime;
+    const highestCombo = gameState.highestCombo;
+
+    if (
+        score >= thresholds.threeStars.score &&
+        remainingTime >= thresholds.threeStars.remainingTime &&
+        highestCombo >= thresholds.threeStars.highestCombo
+    ) {
+        return 3;
+    }
+
+    if (
+        score >= thresholds.twoStars.score &&
+        remainingTime >= thresholds.twoStars.remainingTime
+    ) {
+        return 2;
+    }
+
+    return 1;
+
+}
+
+
+// ========================================
+// VICTORY SCREEN
+// ========================================
+
+function showVictoryScreen() {
+
+    // Calculate victory bonuses.
+    const timeBonus =
+        gameState.remainingTime *
+        GAME_CONFIG.remainingTimeBonus;
+
+    const completionBonus =
+        GAME_CONFIG.completionBonus;
+
+    // Add bonuses to the final score.
+    gameState.score += timeBonus + completionBonus;
+
+    // Calculate the final star rating.
+    const stars = calculateStarRating();
+
+    // Check for a new personal best.
+    const isNewBest = updateBestScore();
+
+    // Update victory screen information.
+    document.getElementById("victory-final-score").textContent =
+        gameState.score.toLocaleString();
+
+    document.getElementById("victory-stars").textContent =
+        "★ ".repeat(stars) + "☆ ".repeat(3 - stars);
+
+    document.getElementById("victory-time-bonus").textContent =
+        `+${timeBonus.toLocaleString()}`;
+
+    document.getElementById("victory-completion-bonus").textContent =
+        `+${completionBonus.toLocaleString()}`;
+
+    document.getElementById("victory-highest-combo").textContent =
+        `×${gameState.highestCombo}`;
+
+    // Display personal best indicator.
+    const personalBest =
+        document.getElementById("victory-personal-best");
+
+    personalBest.classList.toggle("hidden", !isNewBest);
+
+    // Switch to the victory screen.
+    document.getElementById("game-screen").classList.add("hidden");
+
+    document.getElementById("victory-screen").classList.remove("hidden");
+
+    gameState.currentPage = "victory";
+
+    console.log("Victory!");
+    console.log("Final score:", gameState.score);
+    console.log("Star rating:", stars);
+    console.log("Time bonus:", timeBonus);
+    console.log("Completion bonus:", completionBonus);
+    console.log("New personal best:", isNewBest);
+
+}
+
+
+// ========================================
+// VICTORY SCREEN BUTTONS
+// ========================================
+
+function initializeVictoryScreen() {
+
+    // Play another game with the same difficulty.
+    document.getElementById("victory-play-again-btn")
+        .addEventListener("click", () => {
+
+            document.getElementById("victory-screen")
+                .classList.add("hidden");
+
+            startGameScreen();
+
+        });
+
+    // Return to the main menu.
+    document.getElementById("victory-main-menu-btn")
+        .addEventListener("click", () => {
+
+            document.getElementById("victory-screen")
+                .classList.add("hidden");
+
+            showMainMenu();
+
+        });
+
 }
 
 
@@ -336,6 +538,8 @@ async function initializeGame() {
     initializeDifficultySelection();
 
     initializePauseMode();
+
+    initializeVictoryScreen();
 
     const saveNameButton =
         document.getElementById("save-name-btn");
@@ -1319,16 +1523,34 @@ function removeMatchedTiles(firstTile, secondTile) {
         console.log("Remaining pairs:", gameState.remainingPairs);
         console.log("Current score:", gameState.score);
 
+
         // Allow tile selection again.
         gameState.isAnimating = false;
 
+        // Check whether all pairs have been matched.
+        if (gameState.remainingPairs === 0) {
+
+            // Stop the game timer.
+            clearInterval(gameTimerInterval);
+
+            gameState.isPlaying = false;
+
+            // Stop the combo countdown without resetting the combo.
+            clearTimeout(comboResetTimeout);
+            comboResetTimeout = null;
+
+            console.log("All pairs completed! Victory!");
+
+            showVictoryScreen();
+
+            return;
+        }
+
         // Check for deadlock and rearrange the board if necessary.
-        if (
-            gameState.remainingPairs > 0 &&
-            !hasAnyValidMove()
-        ) {
+        if (!hasAnyValidMove()) {
             shuffleRemainingTiles();
         }
+
 
     }, 350);
 
