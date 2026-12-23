@@ -294,6 +294,83 @@ function showVictoryScreen() {
 
 
 // ========================================
+// GAME OVER SCREEN
+// ========================================
+
+function showGameOverScreen() {
+
+    // Stop the combo countdown without resetting the combo.
+    clearTimeout(comboResetTimeout);
+    comboResetTimeout = null;
+    comboTimeRemaining = 0;
+    comboTimerStartedAt = null;
+
+    // Check for a new personal best.
+    const isNewBest = updateBestScore();
+
+    // Update Game Over information.
+    document.getElementById("game-over-final-score").textContent =
+        gameState.score.toLocaleString();
+
+    document.getElementById("game-over-highest-combo").textContent =
+        `×${gameState.highestCombo}`;
+
+    document.getElementById("game-over-difficulty").textContent =
+        DIFFICULTIES[gameState.selectedDifficulty].name;
+
+    // Display personal best indicator.
+    const personalBest =
+        document.getElementById("game-over-personal-best");
+
+    personalBest.classList.toggle("hidden", !isNewBest);
+
+    // Switch to the Game Over screen.
+    document.getElementById("game-screen").classList.add("hidden");
+
+    document.getElementById("game-over-screen").classList.remove("hidden");
+
+    gameState.currentPage = "game-over";
+
+    console.log("Game Over!");
+    console.log("Final score:", gameState.score);
+    console.log("Highest combo:", gameState.highestCombo);
+    console.log("New personal best:", isNewBest);
+
+}
+
+
+// ========================================
+// GAME OVER SCREEN BUTTONS
+// ========================================
+
+function initializeGameOverScreen() {
+
+    // Try again with the same difficulty.
+    document.getElementById("game-over-retry-btn")
+        .addEventListener("click", () => {
+
+            document.getElementById("game-over-screen")
+                .classList.add("hidden");
+
+            startGameScreen();
+
+        });
+
+    // Return to the main menu.
+    document.getElementById("game-over-main-menu-btn")
+        .addEventListener("click", () => {
+
+            document.getElementById("game-over-screen")
+                .classList.add("hidden");
+
+            showMainMenu();
+
+        });
+
+}
+
+
+// ========================================
 // VICTORY SCREEN BUTTONS
 // ========================================
 
@@ -540,6 +617,8 @@ async function initializeGame() {
     initializePauseMode();
 
     initializeVictoryScreen();
+
+    initializeGameOverScreen();
 
     const saveNameButton =
         document.getElementById("save-name-btn");
@@ -1737,7 +1816,7 @@ function startGameTimer() {
 
             console.log("Time is up!");
 
-            // Game Over screen will be connected later.
+            showGameOverScreen();
 
         }
 
