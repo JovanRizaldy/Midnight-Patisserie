@@ -69,6 +69,13 @@ const DEFAULT_PREFERENCES = {
     particles: true
 };
 
+const DEFAULT_STATISTICS = {
+    gamesPlayed: 0,
+    gamesWon: 0,
+    highestCombo: 0,
+    totalPointsEarned: 0
+};
+
 
 /* 5. GAME STATE */
 
@@ -87,9 +94,13 @@ const gameState = {
     isPlaying: false,
     isPaused: false,
 
+    statisticsCounted: false,
+    statisticsRecorded: false,    
+
     elapsedTime: 0,
     remainingTime: 0,
     selectedTile: null
+
 };
 
 
@@ -248,6 +259,8 @@ function showVictoryScreen() {
     // Add bonuses to the final score.
     gameState.score += timeBonus + completionBonus;
 
+    recordGameFinished(true);
+
     // Calculate the final star rating.
     const stars = calculateStarRating();
 
@@ -304,6 +317,7 @@ function showGameOverScreen() {
     comboResetTimeout = null;
     comboTimeRemaining = 0;
     comboTimerStartedAt = null;
+    recordGameFinished(false);
 
     // Check for a new personal best.
     const isNewBest = updateBestScore();
@@ -578,6 +592,107 @@ function showMainMenu() {
     saveData(STORAGE_KEYS.hasVisited, true);
 }
 
+/* ========================================
+   GAME STATISTICS
+   ======================================== */
+
+function showStatisticsScreen() {
+    const stats = loadSavedData(
+        STORAGE_KEYS.statistics,
+        DEFAULT_STATISTICS
+    );
+
+    const gamesPlayed = Number(stats.gamesPlayed) || 0;
+    const gamesWon = Number(stats.gamesWon) || 0;
+
+    const winRate = gamesPlayed > 0
+        ? Math.round((gamesWon / gamesPlayed) * 100)
+        : 0;
+
+    document.getElementById("stat-games-played").textContent =
+        gamesPlayed.toLocaleString();
+
+    document.getElementById("stat-games-won").textContent =
+        gamesWon.toLocaleString();
+
+    document.getElementById("stat-win-rate").textContent =
+        `${winRate}%`;
+
+    document.getElementById("stat-highest-combo").textContent =
+        `×${Number(stats.highestCombo) || 0}`;
+
+    document.getElementById("stat-total-points").textContent =
+        (Number(stats.totalPointsEarned) || 0).toLocaleString();
+
+    document.getElementById("main-menu").classList.add("hidden");
+    document.getElementById("statistics-screen").classList.remove("hidden");
+
+    gameState.currentPage = "statistics";
+}
+
+function initializeStatisticsScreen() {
+    document.getElementById("statistics-btn").addEventListener(
+        "click",
+        showStatisticsScreen
+    );
+
+    document.getElementById("statistics-back-btn").addEventListener(
+        "click",
+        () => {
+            document.getElementById("statistics-screen").classList.add("hidden");
+            showMainMenu();
+        }
+    );
+}
+
+function recordGameStarted() {
+    if (gameState.statisticsCounted) {
+        return;
+    }
+
+    const stats = loadSavedData(
+        STORAGE_KEYS.statistics,
+        DEFAULT_STATISTICS
+    );
+
+    stats.gamesPlayed = (Number(stats.gamesPlayed) || 0) + 1;
+
+    saveData(STORAGE_KEYS.statistics, stats);
+
+    gameState.statisticsCounted = true;
+
+    console.log("Game recorded in statistics.");
+}
+
+
+function recordGameFinished(isVictory) {
+    if (gameState.statisticsRecorded) {
+        return;
+    }
+
+    const stats = loadSavedData(
+        STORAGE_KEYS.statistics,
+        DEFAULT_STATISTICS
+    );
+
+    if (isVictory) {
+        stats.gamesWon = (Number(stats.gamesWon) || 0) + 1;
+    }
+
+    stats.highestCombo = Math.max(
+        Number(stats.highestCombo) || 0,
+        gameState.highestCombo
+    );
+
+    stats.totalPointsEarned =
+        (Number(stats.totalPointsEarned) || 0) + gameState.score;
+
+    saveData(STORAGE_KEYS.statistics, stats);
+
+    gameState.statisticsRecorded = true;
+
+    console.log("Game statistics updated:", stats);
+}
 
 /* 11. SAVE PLAYER NAME */
 
@@ -619,6 +734,8 @@ async function initializeGame() {
     initializeVictoryScreen();
 
     initializeGameOverScreen();
+
+    initializeStatisticsScreen();
 
     const saveNameButton =
         document.getElementById("save-name-btn");
@@ -1721,6 +1838,9 @@ function startGameScreen() {
     gameState.isPlaying = false;
     gameState.isPaused = false;
 
+    gameState.statisticsCounted = false;
+    gameState.statisticsRecorded = false;    
+
     const settings = DIFFICULTIES[gameState.selectedDifficulty];
 
     gameState.remainingTime = settings.timeLimit;
@@ -1787,6 +1907,8 @@ function updateTimerDisplay() {
 function startGameTimer() {
 
     clearInterval(gameTimerInterval);
+
+    recordGameStarted();
 
     gameState.elapsedTime = 0;
 

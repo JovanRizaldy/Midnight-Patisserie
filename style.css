@@ -1531,3 +1531,93 @@ input:focus-visible {
         padding: 25px 18px;
     }
 }
+
+/* ========================================
+   GAME STATISTICS SCREEN
+   ======================================== */
+
+#statistics-screen {
+    overflow-y: auto;
+}
+
+.statistics-container {
+    width: 100%;
+    max-width: 560px;
+    margin: auto;
+}
+
+.statistics-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.statistics-title {
+    color: var(--gold-light);
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 7vw, 2.7rem);
+    margin: 8px 0;
+}
+
+.statistics-description {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.statistics-card {
+    min-height: 105px;
+    padding: 18px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: linear-gradient(145deg, #211E18, #191713);
+    border: 1px solid var(--border-gold);
+    border-radius: 7px;
+}
+
+.statistics-label {
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+    margin-bottom: 9px;
+}
+
+.statistics-card strong {
+    color: var(--gold-light);
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+}
+
+.statistics-card-wide {
+    grid-column: 1 / -1;
+}
+
+#statistics-back-btn {
+    width: 100%;
+}
+
+@media (max-width: 420px) {
+    .statistics-grid {
+        gap: 8px;
+    }
+
+    .statistics-card {
+        padding: 15px 8px;
+    }
+
+    .statistics-card strong {
+        font-size: 1.5rem;
+    }
+
+    .statistics-label {
+        font-size: 0.62rem;
+    }
+}
