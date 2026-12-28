@@ -867,7 +867,7 @@ function initializeDifficultySelection() {
 
 /* 15. IMAGE COLLECTION */
 
-const TILE_IMAGE_COUNT = 93;
+const TILE_IMAGE_COUNT = 89;
 
 // Temporary dessert emojis for testing.
 
