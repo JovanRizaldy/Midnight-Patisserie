@@ -867,7 +867,7 @@ function initializeDifficultySelection() {
 
 /* 15. IMAGE COLLECTION */
 
-const TILE_IMAGE_COUNT = 89;
+const TILE_IMAGE_COUNT = 86;
 
 // Temporary dessert emojis for testing.
 
@@ -921,23 +921,59 @@ function getRandomImages(amount) {
 /* 17. CREATE TILE PAIRS */
 
 
+
 function generateTileData(difficulty) {
 
     const settings = DIFFICULTIES[difficulty];
 
-    const selectedImages = getRandomImages(settings.pairs);
+    const totalPairs = settings.pairs;
 
     const tiles = [];
 
-    selectedImages.forEach((imageNumber) => {
+    // Available photograph IDs: 0–87.
+    const availableImages = Array.from(
+        { length: TILE_IMAGE_COUNT },
+        (_, index) => index
+    );
 
-        // Every image number appears exactly twice.
-        tiles.push(imageNumber);
-        tiles.push(imageNumber);
+    // Shuffle available photograph IDs.
+    for (let i = availableImages.length - 1; i > 0; i--) {
 
-    });
+        const randomIndex = Math.floor(Math.random() * (i + 1));
 
-    // Shuffle tile positions.
+        [availableImages[i], availableImages[randomIndex]] =
+            [availableImages[randomIndex], availableImages[i]];
+
+    }
+
+    let remainingPairs = totalPairs;
+
+    // Randomly assign 1–6 pairs to each photograph.
+    while (remainingPairs > 0) {
+
+        const imageNumber = availableImages.pop();
+
+        // Choose a random number of pairs.
+        // Never exceed the remaining pair count.
+        const maxPairs = Math.min(6, remainingPairs);
+
+        const pairCount = Math.floor(
+            Math.random() * maxPairs
+        ) + 1;
+
+        // Add identical tiles.
+        for (let i = 0; i < pairCount; i++) {
+
+            tiles.push(imageNumber);
+            tiles.push(imageNumber);
+
+        }
+
+        remainingPairs -= pairCount;
+
+    }
+
+    // Shuffle all tile positions.
     for (let i = tiles.length - 1; i > 0; i--) {
 
         const randomIndex = Math.floor(Math.random() * (i + 1));
@@ -946,6 +982,17 @@ function generateTileData(difficulty) {
             [tiles[randomIndex], tiles[i]];
 
     }
+
+    console.log("Generated tile distribution:");
+
+    const distribution = {};
+
+    tiles.forEach(imageNumber => {
+        distribution[imageNumber] =
+            (distribution[imageNumber] || 0) + 1;
+    });
+
+    console.table(distribution);
 
     return tiles;
 }
