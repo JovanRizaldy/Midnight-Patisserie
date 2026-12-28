@@ -19,7 +19,7 @@ const GAME_CONFIG = {
 
     particleCount: 24,
 
-    feverComboThreshold: 15,
+    feverComboThreshold: 10,
     feverDuration: 10000,
     feverComboDuration: 5000,
     feverBonusMultiplier: 2
