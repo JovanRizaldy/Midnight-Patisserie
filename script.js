@@ -17,7 +17,12 @@ const GAME_CONFIG = {
     completionBonus: 500,
     remainingTimeBonus: 10,    
 
-    particleCount: 24
+    particleCount: 24,
+
+    feverComboThreshold: 15,
+    feverDuration: 10000,
+    feverComboDuration: 5000,
+    feverBonusMultiplier: 2
 };
 
 
@@ -311,6 +316,8 @@ function showVictoryScreen() {
 // ========================================
 
 function showGameOverScreen() {
+
+    clearFeverState();
 
     // Stop the combo countdown without resetting the combo.
     clearTimeout(comboResetTimeout);
@@ -1490,6 +1497,105 @@ function startComboTimer() {
 }
 
 
+function activateFever() {
+
+    if (feverActive) {
+        return;
+    }
+
+    feverActive = true;
+
+    feverTimeRemaining = GAME_CONFIG.feverDuration;
+
+    console.log("MIDNIGHT PATISSERIE FEVER ACTIVATED!");
+
+    startFeverTimer();
+
+}
+
+
+function startFeverTimer() {
+
+    clearTimeout(feverTimeout);
+
+    feverTimerStartedAt = Date.now();
+
+    feverTimeout = setTimeout(() => {
+
+        endFever();
+
+    }, feverTimeRemaining);
+
+}
+
+
+function pauseFeverTimer() {
+
+    if (feverTimeout) {
+
+        clearTimeout(feverTimeout);
+
+        feverTimeout = null;
+
+        const elapsed = Date.now() - feverTimerStartedAt;
+
+        feverTimeRemaining = Math.max(
+            0,
+            feverTimeRemaining - elapsed
+        );
+
+        feverTimerStartedAt = null;
+
+    }
+
+}
+
+
+function resumeFeverTimer() {
+
+    if (feverActive && feverTimeRemaining > 0) {
+
+        startFeverTimer();
+
+    }
+
+}
+
+
+function endFever() {
+
+    clearTimeout(feverTimeout);
+
+    feverTimeout = null;
+
+    feverTimeRemaining = 0;
+    feverTimerStartedAt = null;
+    feverActive = false;
+
+    console.log("Patisserie Fever ended!");
+
+    // Return to the normal combo timer.
+    if (gameState.combo > 0) {
+
+        comboTimeRemaining = GAME_CONFIG.comboDuration;
+
+        startComboTimer();
+
+    }
+
+}
+
+function clearFeverState() {
+
+    clearTimeout(feverTimeout);
+
+    feverTimeout = null;
+    feverTimeRemaining = 0;
+    feverTimerStartedAt = null;
+    feverActive = false;
+
+}
+
 // Pause the combo countdown.
 function pauseComboTimer() {
 
@@ -1544,6 +1650,7 @@ function resetCombo() {
 
 
 // Increase the combo.
+
 function increaseCombo() {
 
     clearTimeout(comboResetTimeout);
@@ -1554,6 +1661,16 @@ function increaseCombo() {
         gameState.highestCombo = gameState.combo;
     }
 
+    // Activate Fever when the combo reaches ×15.
+    if (
+        gameState.combo >= GAME_CONFIG.feverComboThreshold &&
+        !feverActive
+    ) {
+
+        activateFever();
+
+    }
+
     document.getElementById("game-combo").textContent =
         `×${gameState.combo}`;
 
@@ -1562,11 +1679,15 @@ function increaseCombo() {
     console.log("Current combo:", gameState.combo);
     console.log("Highest combo:", gameState.highestCombo);
 
-    comboTimeRemaining = GAME_CONFIG.comboDuration;
+    // Use the longer combo timer during Fever.
+    comboTimeRemaining = feverActive
+        ? GAME_CONFIG.feverComboDuration
+        : GAME_CONFIG.comboDuration;
 
     startComboTimer();
 
 }
+
 
 function calculateSpeedBonus() {
 
@@ -1743,13 +1864,25 @@ function removeMatchedTiles(firstTile, secondTile) {
         // Increase combo after a successful match.
         increaseCombo();
 
-        const speedBonus = calculateSpeedBonus();
-        const comboBonus = calculateComboBonus();
+
+        const feverMultiplier = feverActive
+            ? GAME_CONFIG.feverBonusMultiplier
+            : 1;
+
+        const speedBonus =
+            calculateSpeedBonus() * feverMultiplier;
+
+        const comboBonus =
+            calculateComboBonus() * feverMultiplier;
 
         const matchScore =
             GAME_CONFIG.baseMatchScore +
             speedBonus +
             comboBonus;
+
+        console.log("Fever active:", feverActive);
+        console.log("Fever multiplier:", feverMultiplier);
+
 
         gameState.score += matchScore;
 
@@ -1790,6 +1923,8 @@ function removeMatchedTiles(firstTile, secondTile) {
             comboResetTimeout = null;
 
             console.log("All pairs completed! Victory!");
+
+            clearFeverState();
 
             showVictoryScreen();
 
@@ -1899,6 +2034,8 @@ function startGameScreen() {
 
     gameState.remainingTime = settings.timeLimit;
 
+    clearFeverState();
+
     generateGameBoard();
 
     updateTimerDisplay();
@@ -1921,6 +2058,12 @@ let comboTimeRemaining = 0;
 let comboTimerStartedAt = null;
 
 let lastMatchTime = null;
+
+// PATISSERIE FEVER STATE
+let feverTimeout = null;
+let feverTimeRemaining = 0;
+let feverTimerStartedAt = null;
+let feverActive = false;
 
 /* 21. FORMAT TIMER */
 
@@ -2005,6 +2148,7 @@ function startGameTimer() {
 // PRIVACY PAUSE MODE
 // ========================================
 
+
 function pauseGame() {
 
     if (!gameState.isPlaying || gameState.isPaused) {
@@ -2014,6 +2158,7 @@ function pauseGame() {
     gameState.isPaused = true;
 
     pauseComboTimer();
+    pauseFeverTimer();
 
     document.getElementById("pause-overlay").classList.remove("hidden");
 
@@ -2031,6 +2176,7 @@ function resumeGame() {
     gameState.isPaused = false;
 
     resumeComboTimer();
+    resumeFeverTimer();
 
     document.getElementById("pause-overlay").classList.add("hidden");
 
