@@ -1680,3 +1680,161 @@ input:focus-visible {
     }
 
 }
+
+
+/* ========================================
+   PATISSERIE FEVER VISUAL EFFECTS
+   ======================================== */
+
+/* Golden board aura */
+.game-board-frame.fever-active {
+    border-color: var(--gold-light);
+    animation: feverBoardGlow 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes feverBoardGlow {
+    from {
+        box-shadow:
+            0 0 15px rgba(184, 149, 80, 0.35),
+            inset 0 0 15px rgba(230, 204, 145, 0.08);
+    }
+
+    to {
+        box-shadow:
+            0 0 35px rgba(230, 204, 145, 0.75),
+            0 0 65px rgba(184, 149, 80, 0.3),
+            inset 0 0 25px rgba(230, 204, 145, 0.15);
+    }
+}
+
+/* Fever announcement */
+.fever-announcement {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    background: rgba(13, 12, 10, 0.78);
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    text-align: center;
+    animation: feverAnnouncementIn 0.5s ease both;
+}
+
+.fever-announcement-content {
+    width: 100%;
+    padding: 22px 12px;
+    border-top: 1px solid var(--gold-light);
+    border-bottom: 1px solid var(--gold-light);
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(184, 149, 80, 0.16),
+        transparent
+    );
+    text-shadow: 0 0 15px rgba(230, 204, 145, 0.6);
+}
+
+.fever-sparkle {
+    display: block;
+    color: var(--gold-light);
+    font-size: 1.7rem;
+    letter-spacing: 12px;
+    margin-bottom: 8px;
+}
+
+.fever-kicker {
+    color: var(--gold);
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+}
+
+.fever-announcement h2 {
+    color: var(--gold-light);
+    font-family: var(--font-heading);
+    font-size: clamp(1.4rem, 5vw, 2.5rem);
+    line-height: 1.25;
+    margin: 0;
+}
+
+.fever-subtitle {
+    color: var(--ivory);
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    margin-top: 12px;
+}
+
+@keyframes feverAnnouncementIn {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Fever countdown */
+.fever-countdown {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 20;
+    min-width: 66px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(13, 12, 10, 0.92);
+    border: 1px solid var(--gold-light);
+    border-radius: 7px;
+    box-shadow: 0 0 18px rgba(230, 204, 145, 0.35);
+    pointer-events: none;
+}
+
+.fever-countdown-label {
+    color: var(--gold);
+    font-size: 0.58rem;
+    letter-spacing: 2px;
+}
+
+#fever-countdown-value {
+    color: var(--gold-light);
+    font-family: var(--font-heading);
+    font-size: 1.7rem;
+    font-weight: bold;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.fever-countdown-unit {
+    color: var(--text-muted);
+    font-size: 0.55rem;
+    letter-spacing: 2px;
+}
+
+/* More intense tile glow during Fever */
+.game-board-frame.fever-active .game-tile:not(.empty) {
+    box-shadow: 0 0 7px rgba(230, 204, 145, 0.22);
+}
+
+/* Countdown pulse */
+.fever-countdown.urgent {
+    animation: feverCountdownPulse 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes feverCountdownPulse {
+    from {
+        box-shadow: 0 0 8px rgba(230, 204, 145, 0.25);
+    }
+
+    to {
+        box-shadow: 0 0 22px rgba(230, 204, 145, 0.8);
+    }
+}
+

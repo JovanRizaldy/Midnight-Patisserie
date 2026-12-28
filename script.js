@@ -1497,6 +1497,34 @@ function startComboTimer() {
 }
 
 
+function updateFeverCountdown() {
+
+    const countdown = document.getElementById("fever-countdown");
+    const countdownValue = document.getElementById("fever-countdown-value");
+
+    if (!countdown || !countdownValue) {
+        return;
+    }
+
+    const elapsed = feverTimerStartedAt
+        ? Date.now() - feverTimerStartedAt
+        : 0;
+
+    const remaining = Math.max(
+        0,
+        feverTimeRemaining - elapsed
+    );
+
+    const seconds = Math.ceil(remaining / 1000);
+
+    countdownValue.textContent = seconds;
+
+    countdown.classList.toggle("urgent", seconds <= 3);
+
+}
+
+
+
 function activateFever() {
 
     if (feverActive) {
@@ -1507,9 +1535,35 @@ function activateFever() {
 
     feverTimeRemaining = GAME_CONFIG.feverDuration;
 
-    console.log("MIDNIGHT PATISSERIE FEVER ACTIVATED!");
+    const frame = document.querySelector(".game-board-frame");
+    const announcement = document.getElementById("fever-announcement");
+    const countdown = document.getElementById("fever-countdown");
+
+    if (frame) {
+        frame.classList.add("fever-active");
+    }
+
+    if (announcement) {
+
+        announcement.classList.remove("hidden");
+
+        clearTimeout(feverAnnouncementTimeout);
+
+        feverAnnouncementTimeout = setTimeout(() => {
+            announcement.classList.add("hidden");
+        }, 2500);
+
+    }
+
+    if (countdown) {
+        countdown.classList.remove("hidden");
+    }
+
+    updateFeverCountdown();
 
     startFeverTimer();
+
+    console.log("MIDNIGHT PATISSERIE FEVER ACTIVATED!");
 
 }
 
@@ -1517,8 +1571,17 @@ function activateFever() {
 function startFeverTimer() {
 
     clearTimeout(feverTimeout);
+    clearInterval(feverDisplayInterval);
 
     feverTimerStartedAt = Date.now();
+
+    updateFeverCountdown();
+
+    feverDisplayInterval = setInterval(() => {
+
+        updateFeverCountdown();
+
+    }, 100);
 
     feverTimeout = setTimeout(() => {
 
@@ -1535,6 +1598,9 @@ function pauseFeverTimer() {
 
         clearTimeout(feverTimeout);
 
+        clearInterval(feverDisplayInterval);
+        feverDisplayInterval = null;
+
         feverTimeout = null;
 
         const elapsed = Date.now() - feverTimerStartedAt;
@@ -1546,7 +1612,11 @@ function pauseFeverTimer() {
 
         feverTimerStartedAt = null;
 
+      
+
     }
+
+
 
 }
 
@@ -1561,16 +1631,36 @@ function resumeFeverTimer() {
 
 }
 
-
 function endFever() {
 
     clearTimeout(feverTimeout);
+    clearInterval(feverDisplayInterval);
+    clearTimeout(feverAnnouncementTimeout);
 
     feverTimeout = null;
+    feverDisplayInterval = null;
+    feverAnnouncementTimeout = null;
 
     feverTimeRemaining = 0;
     feverTimerStartedAt = null;
     feverActive = false;
+
+    const frame = document.querySelector(".game-board-frame");
+    const announcement = document.getElementById("fever-announcement");
+    const countdown = document.getElementById("fever-countdown");
+
+    if (frame) {
+        frame.classList.remove("fever-active");
+    }
+
+    if (announcement) {
+        announcement.classList.add("hidden");
+    }
+
+    if (countdown) {
+        countdown.classList.add("hidden");
+        countdown.classList.remove("urgent");
+    }
 
     console.log("Patisserie Fever ended!");
 
@@ -1588,11 +1678,33 @@ function endFever() {
 function clearFeverState() {
 
     clearTimeout(feverTimeout);
+    clearInterval(feverDisplayInterval);
+    clearTimeout(feverAnnouncementTimeout);
 
     feverTimeout = null;
+    feverDisplayInterval = null;
+    feverAnnouncementTimeout = null;
+
     feverTimeRemaining = 0;
     feverTimerStartedAt = null;
     feverActive = false;
+
+    const frame = document.querySelector(".game-board-frame");
+    const announcement = document.getElementById("fever-announcement");
+    const countdown = document.getElementById("fever-countdown");
+
+    if (frame) {
+        frame.classList.remove("fever-active");
+    }
+
+    if (announcement) {
+        announcement.classList.add("hidden");
+    }
+
+    if (countdown) {
+        countdown.classList.add("hidden");
+        countdown.classList.remove("urgent");
+    }
 
 }
 
@@ -2064,6 +2176,8 @@ let feverTimeout = null;
 let feverTimeRemaining = 0;
 let feverTimerStartedAt = null;
 let feverActive = false;
+let feverDisplayInterval = null;
+let feverAnnouncementTimeout = null;
 
 /* 21. FORMAT TIMER */
 
