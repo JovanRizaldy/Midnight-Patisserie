@@ -494,66 +494,84 @@ function updateLoadingProgress(progress, message) {
 }
 
 
+
 async function preloadEssentialAssets() {
-    /*
-       Dessert images and other essential assets
-       will be added here in a later step.
 
-       For now, there are no external assets
-       that need to be preloaded.
-    */
-
-    const essentialAssets = [];
-
-    if (essentialAssets.length === 0) {
-        updateLoadingProgress(100, "Everything is ready...");
-
-        return;
-    }
+    const essentialAssets = Array.from(
+        { length: TILE_IMAGE_COUNT },
+        (_, index) => getTileImagePath(index)
+    );
 
     let loadedAssets = 0;
 
-    const promises = essentialAssets.map((source) => {
-        return new Promise((resolve) => {
-            const image = new Image();
+    const batchSize = 8;
 
-            image.onload = () => {
-                loadedAssets++;
+    updateLoadingProgress(0, "Preparing dessert photographs...");
 
-                const progress = Math.round(
-                    (loadedAssets / essentialAssets.length) * 100
-                );
+    for (
+        let i = 0;
+        i < essentialAssets.length;
+        i += batchSize
+    ) {
 
-                updateLoadingProgress(
-                    progress,
-                    "Preparing your experience..."
-                );
+        const batch = essentialAssets.slice(i, i + batchSize);
 
-                resolve();
-            };
+        await Promise.all(
+            batch.map((source) => {
 
-            image.onerror = () => {
-                console.warn("Failed to preload:", source);
+                return new Promise((resolve) => {
 
-                loadedAssets++;
+                    const image = new Image();
 
-                const progress = Math.round(
-                    (loadedAssets / essentialAssets.length) * 100
-                );
+                    image.onload = () => {
+                        loadedAssets++;
 
-                updateLoadingProgress(
-                    progress,
-                    "Preparing your experience..."
-                );
+                        const progress = Math.round(
+                            (loadedAssets / essentialAssets.length) * 100
+                        );
 
-                resolve();
-            };
+                        updateLoadingProgress(
+                            progress,
+                            `Preparing dessert photographs... ${loadedAssets}/${essentialAssets.length}`
+                        );
 
-            image.src = source;
-        });
-    });
+                        resolve();
+                    };
 
-    await Promise.all(promises);
+                    image.onerror = () => {
+
+                        console.error("Failed to load image:", source);
+
+                        loadedAssets++;
+
+                        const progress = Math.round(
+                            (loadedAssets / essentialAssets.length) * 100
+                        );
+
+                        updateLoadingProgress(
+                            progress,
+                            `Loading photographs... ${loadedAssets}/${essentialAssets.length}`
+                        );
+
+                        resolve();
+                    };
+
+                    image.src = source;
+
+                });
+
+            })
+        );
+
+    }
+
+    updateLoadingProgress(
+        100,
+        "Your patisserie is ready!"
+    );
+
+    console.log("Dessert image preloading completed.");
+
 }
 
 
@@ -849,7 +867,7 @@ function initializeDifficultySelection() {
 
 /* 15. IMAGE COLLECTION */
 
-const TILE_IMAGE_COUNT = 80;
+const TILE_IMAGE_COUNT = 93;
 
 // Temporary dessert emojis for testing.
 
@@ -875,32 +893,27 @@ const TEST_TILE_EMOJIS = [
 console.log("Available test emojis:", TEST_TILE_EMOJIS.length);
 
 function getTileImagePath(imageNumber) {
-    const formattedNumber = String(imageNumber).padStart(2, "0");
-
-    return `assets/tiles/tile${formattedNumber}.jpeg`;
+    return `assets/tiles/photo${imageNumber}.jpeg`;
 }
 
 
 /* 16. RANDOM IMAGE SELECTION */
 
 function getRandomImages(amount) {
-
     const imageNumbers = Array.from(
         { length: TILE_IMAGE_COUNT },
-        (_, index) => index + 1
+        (_, index) => index
     );
 
-    // Shuffle image numbers.
+    // Shuffle all available image numbers.
     for (let i = imageNumbers.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
 
-        const randomIndex = Math.floor(Math.random() * (i + 1));
-
-        [imageNumbers[i], imageNumbers[randomIndex]] =
-            [imageNumbers[randomIndex], imageNumbers[i]];
-
+        [imageNumbers[i], imageNumbers[j]] =
+            [imageNumbers[j], imageNumbers[i]];
     }
 
-    // Select unique images.
+    // Return the requested number of unique images.
     return imageNumbers.slice(0, amount);
 }
 
@@ -940,14 +953,12 @@ function generateTileData(difficulty) {
 
 /* 18. GENERATE GAME BOARD */
 
+
 function generateGameBoard() {
 
     const difficulty = gameState.selectedDifficulty;
-
     const settings = DIFFICULTIES[difficulty];
-
     const board = document.getElementById("game-board");
-
     const tiles = generateTileData(difficulty);
 
     board.innerHTML = "";
@@ -960,21 +971,19 @@ function generateGameBoard() {
         const tile = document.createElement("button");
 
         tile.type = "button";
-
         tile.className = "game-tile";
-
         tile.dataset.index = index;
 
         // Store the image number for matching.
         tile.dataset.image = imageNumber;
 
-        // Temporary dessert emoji.
-        const image = document.createElement("span");
+        // Create the actual dessert photograph.
+        const image = document.createElement("img");
 
-        image.className = "test-tile-emoji";
-
-        image.textContent =
-            TEST_TILE_EMOJIS[imageNumber - 1];
+        image.className = "tile-image";
+        image.src = getTileImagePath(imageNumber);
+        image.alt = "Dessert tile";
+        image.draggable = false;
 
         tile.appendChild(image);
 
@@ -1004,11 +1013,9 @@ function generateGameBoard() {
         `Generated ${settings.rows} × ${settings.columns} board`
     );
 
-    console.log(
-        `${settings.pairs} pairs created`
-    );
-}
+    console.log(`${settings.pairs} pairs created`);
 
+}
 
 
 /* 20. CONNECTION PATH VALIDATION */
@@ -1310,6 +1317,7 @@ function hasAnyValidMove() {
 
 /* 23. AUTOMATIC BOARD SHUFFLE */
 
+
 function shuffleRemainingTiles() {
 
     const board = document.getElementById("game-board");
@@ -1345,18 +1353,17 @@ function shuffleRemainingTiles() {
 
         }
 
-        // Update existing occupied positions.
+        // Update the photographs in occupied positions.
         occupiedTiles.forEach((tile, index) => {
 
             const imageNumber = shuffledImages[index];
 
             tile.dataset.image = imageNumber;
 
-            const emoji = tile.querySelector(".test-tile-emoji");
+            const image = tile.querySelector(".tile-image");
 
-            if (emoji) {
-                emoji.textContent =
-                    TEST_TILE_EMOJIS[imageNumber - 1];
+            if (image) {
+                image.src = getTileImagePath(imageNumber);
             }
 
         });
