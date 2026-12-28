@@ -955,7 +955,7 @@ function generateTileData(difficulty) {
 
         // Choose a random number of pairs.
         // Never exceed the remaining pair count.
-        const maxPairs = Math.min(6, remainingPairs);
+        const maxPairs = Math.min(3, remainingPairs);
 
         const pairCount = Math.floor(
             Math.random() * maxPairs
