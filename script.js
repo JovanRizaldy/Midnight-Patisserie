@@ -1881,6 +1881,8 @@ function showComboNotification() {
         "combo-notification"
     );
 
+    if (!notification) return;
+
     if (gameState.combo < 2) {
         notification.classList.add("hidden");
         return;
@@ -1889,7 +1891,7 @@ function showComboNotification() {
     notification.textContent =
         `COMBO ×${gameState.combo}`;
 
-    // Remove previous celebration classes.
+    // Remove previous animation classes.
     notification.classList.remove(
         "combo-level-1",
         "combo-level-2",
@@ -1897,7 +1899,7 @@ function showComboNotification() {
         "combo-level-4"
     );
 
-    // Select celebration level.
+    // Choose the animation level.
     let celebrationClass;
 
     if (gameState.combo <= 4) {
@@ -1910,9 +1912,9 @@ function showComboNotification() {
         celebrationClass = "combo-level-4";
     }
 
-    // Restart the animation without forcing a synchronous layout.
     notification.classList.remove("hidden");
 
+    // Restart the animation without forcing synchronous layout.
     requestAnimationFrame(() => {
         notification.classList.add(celebrationClass);
     });
