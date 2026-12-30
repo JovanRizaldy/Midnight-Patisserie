@@ -808,6 +808,8 @@ input:focus-visible {
     gap: clamp(3px, 0.8vw, 8px);
 
     width: 100%;
+
+    touch-action: manipulation;
 }
 
 
@@ -836,6 +838,11 @@ input:focus-visible {
         border-color 0.2s ease,
         box-shadow 0.2s ease,
         transform 0.2s ease;
+
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
 }
 
 
