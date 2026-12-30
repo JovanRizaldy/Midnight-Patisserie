@@ -1151,9 +1151,11 @@ function findConnectionPath(firstTile, secondTile) {
         )
     );
 
-    while (queue.length > 0) {
+    let queueIndex = 0;
 
-        const current = queue.shift();
+    while (queueIndex < queue.length) {
+
+        const current = queue[queueIndex++];
 
         if (
             current.row === endRow &&
@@ -1346,16 +1348,34 @@ function hasAnyValidMove() {
         tile => !tile.classList.contains("empty")
     );
 
-    for (let i = 0; i < tiles.length; i++) {
+    // Group occupied tiles by photograph ID.
+    const imageGroups = new Map();
 
-        for (let j = i + 1; j < tiles.length; j++) {
+    tiles.forEach(tile => {
 
-            if (
-                tiles[i].dataset.image ===
-                tiles[j].dataset.image
-            ) {
+        const imageNumber = tile.dataset.image;
 
-                if (canConnectTiles(tiles[i], tiles[j])) {
+        if (!imageGroups.has(imageNumber)) {
+            imageGroups.set(imageNumber, []);
+        }
+
+        imageGroups.get(imageNumber).push(tile);
+
+    });
+
+    // Only check tiles with identical photographs.
+    for (const matchingTiles of imageGroups.values()) {
+
+        for (let i = 0; i < matchingTiles.length; i++) {
+
+            for (let j = i + 1; j < matchingTiles.length; j++) {
+
+                if (
+                    canConnectTiles(
+                        matchingTiles[i],
+                        matchingTiles[j]
+                    )
+                ) {
                     return true;
                 }
 
@@ -1581,7 +1601,7 @@ function startFeverTimer() {
 
         updateFeverCountdown();
 
-    }, 100);
+    }, 250);
 
     feverTimeout = setTimeout(() => {
 
@@ -1890,11 +1910,12 @@ function showComboNotification() {
         celebrationClass = "combo-level-4";
     }
 
-    // Restart the animation.
-    void notification.offsetWidth;
-
-    notification.classList.add(celebrationClass);
+    // Restart the animation without forcing a synchronous layout.
     notification.classList.remove("hidden");
+
+    requestAnimationFrame(() => {
+        notification.classList.add(celebrationClass);
+    });
 
     clearTimeout(notification.hideTimeout);
 
@@ -2068,19 +2089,15 @@ function handleTileClick(tile) {
 
     // Clicking an already selected tile deselects it.
     if (gameState.selectedTile === tile) {
-
         tile.classList.remove("selected");
         gameState.selectedTile = null;
-
         return;
     }
 
     // Select the first tile.
     if (!gameState.selectedTile) {
-
         gameState.selectedTile = tile;
         tile.classList.add("selected");
-
         return;
     }
 
@@ -2092,29 +2109,31 @@ function handleTileClick(tile) {
     gameState.selectedTile = tile;
     tile.classList.add("selected");
 
-    // Check whether both tiles have identical images.
+    // Check matching photographs.
     if (firstTile.dataset.image === tile.dataset.image) {
 
-        // Check whether a valid path connects them.
-    if (canConnectTiles(firstTile, tile)) {
-
-        console.log("Valid match! Tiles can be connected.");
-
+        // Calculate the connection path only once.
         const path = findConnectionPath(firstTile, tile);
 
-        drawConnectionLine(path);
+        if (path) {
 
-        setTimeout(() => {
+            console.log("Valid match! Tiles can be connected.");
 
-            document.getElementById("connection-svg").innerHTML = "";
+            drawConnectionLine(path);
 
-            removeMatchedTiles(firstTile, tile);
+            setTimeout(() => {
 
-        }, 350);
+                document.getElementById("connection-svg").innerHTML = "";
+
+                removeMatchedTiles(firstTile, tile);
+
+            }, 350);
 
         } else {
+
             console.log("Match blocked! No valid connecting path.");
             resetCombo();
+
         }
 
     } else {
@@ -2123,7 +2142,6 @@ function handleTileClick(tile) {
         resetCombo();
 
     }
-
 }
 
 /* 19. START GAME SCREEN */
